@@ -2,7 +2,7 @@
 layout: about
 title: About
 permalink: /
-subtitle: Machine Learning Researcher at SapientPriors, Bangalore.
+subtitle: Machine Learning Researcher, Bangalore.
 
 profile:
   align: right
@@ -26,7 +26,7 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-I am a Machine Learning Researcher at **SapientPriors**, where I work on **continual learning**: building AI agents that keep adapting after deployment in enterprise environments.
+I am a Machine Learning Researcher. Until November 2026 I was at **SapientPriors**, where I did applied research on **long-term memory for LLMs** and shipped access-controlled agent sharing, reliability fixes and large-scale test modernization to production.
 
 My research sits at the intersection of **computer vision**, **geometric deep learning** and **AI for science**, applied to complex physical and biological systems. Recent work includes:
 

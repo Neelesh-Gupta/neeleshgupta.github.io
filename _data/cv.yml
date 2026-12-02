@@ -4,7 +4,7 @@ cv:
   email: neeleshgupta399@gmail.com
   location: Bangalore, India
   image: ""
-  summary: Machine Learning Researcher specializing at the intersection of Computer Vision, Geometric Deep Learning, and AI for Science applied to complex physical and biological systems, currently developing continual learning agents.
+  summary: Machine Learning Researcher specializing at the intersection of Computer Vision, Geometric Deep Learning, and AI for Science applied to complex physical and biological systems, formerly worked on memory of LLMs.
 
   social_networks:
     - network: GitHub
@@ -44,8 +44,9 @@ cv:
         position: Machine Learning Researcher
         location: Bangalore, India
         start_date: 2026-08
+        end_date: 2026-11
         highlights:
-          - Conducting foundational research and developing models in continual learning paradigms to build highly adaptable, autonomous AI agents for enterprise environments.
+          - Conducted applied research on long-term memory for LLMs and shipped access-controlled agent sharing, reliability fixes and large-scale test modernization to production.
 
       - company: Indian Institute of Technology Roorkee
         position: Undergraduate Researcher

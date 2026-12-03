@@ -2,7 +2,7 @@
 layout: post
 title: "Why the “Correct” Setting Makes Worse Images: The Strange Math of Classifier-Free Guidance"
 date: 2026-11-21 00:00:00+0530
-description: Why the mathematically correct guidance setting makes the worst images, why classifier-free guidance misses the distribution it seems to target, and where exact toy models show it helping and hurting.
+description: Why the mathematically correct guidance setting often makes worse images, why classifier-free guidance misses the distribution it seems to target, and where exact toy models show it helping and hurting.
 tags: diffusion guidance generative-models sampling manim
 categories: machine-learning
 related_posts: false
@@ -32,7 +32,7 @@ toc:
 
 Most Stable Diffusion interfaces have a slider for guidance, whether it's called guidance scale, CFG scale or `guidance_scale`. Set it to 1 and the model does exactly what it was trained to do: it samples from $$p(x \mid c)$$, the distribution of training images that match the prompt $$c$$. The pictures are usually disappointing. Ask for a golden retriever and you get muddy colour and a dog-shaped blob. Move the slider to 7.5, the default in [diffusers](https://huggingface.co/docs/diffusers/api/pipelines/stable_diffusion/text2img), and the same weights, starting from the same noise, give you a crisp dog you'd recognise anywhere. Push it to 20 and the image deep-fries, with neon saturation and anatomy bent the wrong way.
 
-So the setting that is mathematically correct gives the worst pictures, and the best pictures come from a setting that is, strictly speaking, wrong. I wanted to know why, and the answer is more interesting than "guidance sharpens the distribution".
+So the setting that is mathematically correct often gives worse pictures than one that is, strictly speaking, wrong. I wanted to know why, and the answer is more interesting than "guidance sharpens the distribution".
 
 Part of it is the data. $$p(x\mid c)$$ is the distribution of web data, and captions like "a golden retriever in a park" are attached to a huge number of photos: blurry ones, badly lit ones, cropped ones, ones that barely match their caption. A faithful sampler has to reproduce all of them in proportion. That's what covering a distribution means. Nobody judges a generated image by how typical it is of the training set, though. We judge it by how clearly it shows what we asked for, and that rewards a sharp prototype over a representative draw.
 
@@ -66,9 +66,9 @@ A noise prediction doubles as a guess of the clean image, $$\hat x_0 = x_\sigma 
 
 Sampling runs the film backwards. Start from pure noise at a large $$\sigma_{\max}$$, ask the network for its noise estimate, step to a slightly smaller $$\sigma$$, and repeat for a few dozen steps until $$\sigma = 0$$. Each step strips out a little noise, and the prompt decides which image the noise resolves into.
 
-![Forward noising adds Gaussian noise until the three classes dissolve into one blob at sigma = 1.6; the reverse process, conditioned on the prompt, then denoises the same points and rebuilds only the prompt's class]({{ '/assets/blog/strange-math-of-cfg/diffusion-primer.gif' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
+![Forward noising adds Gaussian noise until the three classes dissolve into one blob at sigma = 80, with the view zooming out to fit; the reverse process, conditioned on the prompt, then denoises the same points and rebuilds only the prompt's class]({{ '/assets/blog/strange-math-of-cfg/diffusion-primer.gif' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
 
-*Each dot is one data point, and the blue ones belong to the prompt's class. First, noise is added until the three groups melt into a single cloud. Then the model runs the process backwards while being told the prompt, and every dot settles into the prompt's group.*
+*Each dot is one data point, and the blue ones belong to the prompt's class. The circles show where each group lives. First, noise is added until the three groups melt into a single cloud; the view zooms out to keep up, so the circles seem to shrink. Then the model runs the process backwards while being told the prompt, and all the dots come back as one cloud, in the prompt's group.*
 
 ### Two ways to steer toward the prompt
 
@@ -428,7 +428,7 @@ w=15: target mean 1.25 | ODE mean 3.03, std 0.284 | KL to target: ODE 8.39, DDIM
 
 *Where CFG samples really land (orange dots) compared with the target they are supposed to follow (green contours). As w grows, the cloud gets tighter and drifts upward, well away from the green target.*
 
-At $$w=1$$ everything lines up. The ODE mean is 0.99 against a target of 1.00, and its KL of 0.07 matches the floor, so both the sampler and the estimator check out. From $$w=3$$ on, the samples leave the target behind. The target barely moves (1.12, 1.18, 1.25) while the samples' mean runs off to 1.65, 2.15 and 3.03, and their spread shrinks from 0.504 to 0.284, well under the target's 0.41. By the top of the range KL has climbed to 8.39 for the ODE and 9.23 for DDIM, against floors of 0.04 to 0.05. In the figure the orange cloud at $$w=15$$ sits around $$x_2\approx3$$, about 1.8 units beyond the mean of the green target it's supposed to be following (1.25), so CFG overshoots even its own nominal target.
+At $$w=1$$ everything lines up. The ODE mean is 0.99 against a target of 1.00, and its KL of 0.07 matches the floor, so both the sampler and the estimator check out. From $$w=3$$ on, the samples leave the target behind. The target barely moves (1.12, 1.18, 1.25) while the samples' mean runs off to 1.65, 2.15 and 3.03, and their spread shrinks from 0.504 to 0.284, well under the target's 0.41. By the top of the range KL has climbed to 8.39 for the ODE and 9.23 for DDIM, against floors of 0.04 to 0.05. (Don't read much into DDIM scoring worse than the ODE here: it takes fewer, cruder steps. The next section checks this.) In the figure the orange cloud at $$w=15$$ sits around $$x_2\approx3$$, about 1.8 units beyond the mean of the green target it's supposed to be following (1.25), so CFG overshoots even its own nominal target.
 
 ## Why the SDE sampler does better
 
@@ -465,7 +465,11 @@ w = 6: KL to the tilted target p(x)^(1-w) p(x|c)^w   [target mean along prompt a
   exact draws from the target        KL  0.04 | mean along prompt axis 1.18
 ```
 
-The disagreement is large. With identical scores and the same $$w$$, the ODE ends at KL 2.77 and DDIM at 3.31, while the SDE reaches 0.40 against a floor of 0.04. The means say the same thing: the target sits at 1.18 along the prompt's axis, the SDE at 1.52, the ODE at 2.15 and DDIM at 2.20. Noise doesn't fix CFG, and 0.40 is still ten times the floor. It does cut the KL by about a factor of seven (2.77 to 0.40) and the mean overshoot by about a factor of three (0.97 to 0.34), which is what you'd expect if the injected noise is doing correction work the deterministic samplers never get to do.
+The gap between the SDE and the other two is large. With identical scores and the same $$w$$, the ODE ends at KL 2.77 and DDIM at 3.31, while the SDE reaches 0.40 against a floor of 0.04. The means say the same thing: the target sits at 1.18 along the prompt's axis, the SDE at 1.52, the ODE at 2.15 and DDIM at 2.20.
+
+The rows use different numbers of steps, so I ran a separate check with other step counts and three seeds. DDIM's extra error is mostly a step-count effect: with 250 steps each and the same seed, DDIM scores 2.89 and the ODE 2.85, which is close to a tie. The SDE's lead is not. Even with only 40 steps it scores about 0.6, and from 250 steps up it stays at about 0.4.
+
+Noise doesn't fix CFG, and 0.40 is still ten times the floor. It does cut the KL by about a factor of seven (2.77 to 0.40) and the mean overshoot by about a factor of three (0.97 to 0.34), which is what you'd expect if the injected noise is doing correction work the deterministic samplers never get to do.
 
 ## Looking at the clean image instead
 

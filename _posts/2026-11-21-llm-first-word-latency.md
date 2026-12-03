@@ -123,7 +123,7 @@ $$
 
 Anything left of the ridge is memory-bound, anything right of it compute-bound. To see where the two phases land, remember that an FP16 weight is 2 bytes and contributes 2 FLOPs for every token it touches.
 
-Decode reads every weight to process one token: $$2P$$ FLOPs over $$2P$$ bytes, so $$\text{AI} \approx 1$$ FLOP/byte. Nowhere near the ridge. Each step goes on streaming 140 GB of weights while the tensor cores use well under 1% of what they could do. (Decode also re-reads the KV cache every step, which adds bytes as the context grows; I leave it out to keep the numbers simple, and it only pushes decode further left.)
+Decode reads every weight to process one token: $$2P$$ FLOPs over $$2P$$ bytes, so $$\text{AI} \approx 1$$ FLOP/byte. Nowhere near the ridge. Each step goes on streaming 140 GB of weights while the tensor cores use well under 1% of what they could do. (Decode also re-reads the KV cache every step, which adds bytes as the context grows; I leave it out to keep the numbers simple; it makes each step a little slower but barely moves decode on the chart.)
 
 Prefill reads each weight once and reuses it across all $$N$$ tokens: $$2PN$$ FLOPs over roughly $$2P$$ bytes, so $$\text{AI} \approx N$$. A few hundred tokens into the prompt it crosses the ridge, and from there the tensor cores run flat out.
 
@@ -134,7 +134,7 @@ Prefill reads each weight once and reuses it across all $$N$$ tokens: $$2PN$$ FL
 
 Prefill takes visible time because there's a lot of math, but it does that math at full speed. Decode has almost nothing to compute and still waits, every single step, for the whole model to come out of memory.
 
-This is also why providers batch. If $$B$$ users decode together, one pass over the weights serves all of them: $$2PB$$ FLOPs over $$2P$$ bytes, so $$\text{AI} \approx B$$. A batch of 64 gets 64 tokens for the weight traffic of one (each user's KV cache is still read separately). Your own tokens don't come any faster, but the GPU does far more useful work per byte, and the compute still sitting idle turns out to be handy for prefill (more on that at the end).
+This is also why providers batch. If $$B$$ users decode together, one pass over the weights serves all of them: $$2PB$$ FLOPs over $$2P$$ bytes, so $$\text{AI} \approx B$$. A batch of 64 gets 64 tokens for the weight traffic of one (each user's KV cache is still read separately). That's the ideal case. With 4,000-token prompts, the caches for 64 users wouldn't fit on the two H100s I use in the next section, and bigger batches make each user's tokens slower. Even so, the GPU does far more useful work per byte, and the compute still sitting idle turns out to be handy for prefill (more on that at the end).
 
 ## The back-of-envelope version
 

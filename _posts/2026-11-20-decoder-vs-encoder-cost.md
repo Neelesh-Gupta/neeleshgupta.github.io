@@ -182,7 +182,7 @@ for T, (us, gflops) in results.items():
  512 |      147.0 |    228.3 |  0.087x
 ```
 
-Processing one token at a time costs 1691.1 µs per token at 19.8 GFLOP/s, and when 512 tokens share the read each one costs 147.0 µs, which is 0.087× the single-token cost (about 11× cheaper) at 228.3 GFLOP/s. Your absolute numbers will differ. The curve won't. On my CPU, paying for a full weight read to get one token's worth of math, which is what a GEMV does, costs an 11× premium per token.
+Processing one token at a time costs 1691.1 µs per token at 19.8 GFLOP/s, and when 512 tokens share the read each one costs 147.0 µs, which is 0.087× the single-token cost (about 11× cheaper) at 228.3 GFLOP/s. That's one run, and laptop timings move around. I re-ran the cell three times about two weeks later: the laptop was several times slower, and sharing the read made each token 15× to 19× cheaper. So don't lean on the exact multiple. What held in all four runs is the direction: the more tokens shared a read, the less each one cost, and a GEMV, which pays for a full weight read to get one token's worth of math, was always the most expensive case.
 
 ### 2. The KV cache caps your batch
 
@@ -577,7 +577,7 @@ GPT-2 (causal)        max |change| in earlier hidden states after appending 'che
 BERT (bidirectional)  max |change| in earlier hidden states after appending 'cheap': 9.86e-01
 ```
 
-On my laptop CPU, prefill costs 1.56 ms per token and decode 22.57 ms per token, so each generated token costs 14× more than each prompt token. It's the same GEMM-versus-GEMV gap as in cell 3, inside a real model this time. Treat the absolute timings as illustrative rather than as GPU benchmarks. Cached decoding matches the no-cache recompute (`True`), and appending "cheap" moves GPT-2's earlier hidden states by 0.00e+00 and BERT's by 9.86e-01, the same split cell 7 showed with random weights.
+On my laptop CPU, prefill costs 1.56 ms per token and decode 22.57 ms per token, so in this run each generated token costs 14× more than each prompt token. Three re-runs about two weeks later put it at 36× to 38×, so the gap is real but its size isn't stable. It's the same GEMM-versus-GEMV gap as in cell 3, inside a real model this time. Treat the timings as illustrative rather than as GPU benchmarks. Cached decoding matches the no-cache recompute (`True`), and appending "cheap" moves GPT-2's earlier hidden states by 0.00e+00 and BERT's by 9.86e-01, the same split cell 7 showed with random weights.
 
 ## Further reading
 

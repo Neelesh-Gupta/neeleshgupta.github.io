@@ -32,7 +32,7 @@ Same format as before. Each idea gets an intuition, a picture, the maths, and a 
 
 ## A blob that won't keep pace
 
-Part 3 ended on a blob that wouldn't keep pace. A Blob World VAE with a 16-dimensional latent walked a SLERP path between two prior samples in 40 equal steps of $$t$$. SLERP moves at constant angular speed. If latent steps were image steps, the blob would glide.
+Part 3 tracked a walk that wouldn't keep pace. A Blob World VAE with a 16-dimensional latent walked a SLERP path between two prior samples in 40 equal steps of $$t$$. SLERP moves at constant angular speed. If latent steps were image steps, the blob would glide.
 
 It lurched, or at least its tracked position did. One step moved it 0.08 pixels, another 0.61, and the spread of its step sizes was 0.40 of their mean.
 
@@ -48,7 +48,7 @@ Getting from the first walk to the second takes three pieces: a ruler that measu
 
 Quick recap. Part 1's chart is only checked at the data. Part 2's holes sit between the codes, where the decoder never trained, and a VAE plugs most of them with noise balls held to a prior. Part 3's prior is a thin shell in high dimensions, so a straight line between two samples sags through the empty middle, and SLERP keeps the walk on the shell.
 
-Notice what none of that tells you: how long a path is. Walk lengths, the angle between two seeds, the "even" spacing of interpolation frames were all measured in latent coordinates, as if a unit step in $$z$$ meant the same change everywhere. It doesn't. Part 2 had already hinted at it with a hybrid blob that slid at anything from 4.8 to 70 pixels per unit of $$t$$ along a straight latent line. Part 3's last cell seemed to show it too, though that walk turns out to be a stranger case. Measuring a path in the data takes a ruler that lives in the data, and the only thing connecting latent to data is the decoder. So that's where the ruler has to come from.
+Notice what none of that tells you: how long a path is. Walk lengths, the angle between two seeds, the "even" spacing of interpolation frames were all measured in latent coordinates, as if a unit step in $$z$$ meant the same change everywhere. It doesn't. Part 2 had already hinted at it with a hybrid blob that slid at anything from 4.8 to 70 pixels per unit of $$t$$ along a straight latent line. Part 3 showed it too: on its SLERP walk, the decoded picture changed 2.6 times as much on some steps as on others. Measuring a path in the data takes a ruler that lives in the data, and the only thing connecting latent to data is the decoder. So that's where the ruler has to come from.
 
 ## The decoder's ruler
 
@@ -84,7 +84,7 @@ $$
 L^2 = \Big(\int_0^1 v\, dt\Big)^2 \le \int_0^1 v^2\, dt = 2E,
 $$
 
-with equality only when $$v$$ is constant. So minimising energy buys two things at once: the shortest route, and constant speed along it in the data. Constant speed is exactly what Part 3's walk seemed to be missing. I'll use the ratio $$L^2 / 2E$$ as a check below. It's 1 for a constant-speed path and drops as the speed wobbles.
+with equality only when $$v$$ is constant. So minimising energy buys two things at once: the shortest route, and constant speed along it in the data. Constant speed is exactly what Part 3's walk was missing. I'll use the ratio $$L^2 / 2E$$ as a check below. It's 1 for a constant-speed path and drops as the speed wobbles.
 
 Blob World is where we can work out the true ruler by hand. Each image is a blob $$I_c(p) = \exp\!\big(-\|p - c\|^2 / 2s^2\big)$$ at pixel $$p$$, with centre $$c = (c_x, c_y)$$ and width $$s$$, and the true decoder (the renderer) maps $$c \mapsto I_c$$. Its derivative is $$\partial I_c / \partial c_x = \frac{x - c_x}{s^2}\, I_c$$, so if we treat the pixel sum as an integral and write $$u = x - c_x$$, $$w = y - c_y$$,
 
@@ -633,7 +633,7 @@ So a geodesic that curves in latent coordinates tells you nothing, on its own, a
 
 Back to the path that started all this. Cell 5 retrains Part 3's Blob World VAE (16 latent dimensions, same seed, same epochs) and rebuilds its exact SLERP path from the same pair of prior samples. Part 3 found this VAE only uses 4 of its 16 dimensions. The other 12 are switched off: the decoder ignores them, they cost nothing under its ruler, and a band could wander along them for free. The solver adds a tiny penalty, $$10^{-3}$$ times the squared latent step, to stop that without touching anything the decoder sees.
 
-I expected this to be the easy section. Run the band, watch the blob even out, done. The cell also checks something Part 3 never did, though: what the frames along that path actually look like. Real Blob World images all peak at an intensity of 1, and Part 2's squared distance $$d^2$$ to the nearest real image says how far a frame is from being one.
+I expected this to be the easy section. Run the band, watch the blob even out, done. The cell also checks something I skipped when I first made that walk: what its frames actually look like. Real Blob World images all peak at an intensity of 1, and Part 2's squared distance $$d^2$$ to the nearest real image says how far a frame is from being one.
 
 ```python
 vae_blob, _ = train_vae(flat(X_blob), d=16)        # Part 3's Blob World VAE(d = 16): same class, seed and epochs
@@ -714,7 +714,7 @@ Part 3's number comes back exactly: with its estimator, SLERP's blob moves 0.08 
 
 That changes what Part 3's number means. A tracker that returns one position, faced with two smudges, returns a point in between. With the corrected `blob_position`, the horizontal position goes from 11.4 out to 23.8 and back to 21.5, which the output labels an overshoot. No blob did that. The left smudge faded while the right one brightened, so the average slid right; then a new smudge lit up on the left near the end and pulled it back. The right smudge itself only drifts about three pixels across and three up.
 
-So Part 3's 0.08 to 0.61 pixels per step was not the speed of a blob. It mostly tracked brightness moving from one smudge to another, on a walk that began somewhere the decoder never drew a real blob. Part 3 read it as uneven speed, and I'd now read it as a warning about the frames.
+So Part 3's 0.08 to 0.61 pixels per step was not the speed of a blob. It mostly tracked brightness moving from one smudge to another, on a walk that began somewhere the decoder never drew a real blob. I first read it as uneven speed, and I'd now read it as a warning about the frames.
 
 The rubber band doesn't rescue it, and the reason is the most useful thing in this section. Under this decoder's ruler the geodesic is shorter than SLERP, 1.58 against 2.01, and it gets there by cross-fading: its faintest frame drops to 0.18, 29 of its 41 frames have that bright second smudge, and its tracked pace is as ragged as ever, spread 0.93. The band did exactly what it was asked. This decoder can draw two faint smudges at once, and fading from one to the other is cheaper than sliding. That's cell 2's chord-versus-arc inequality biting.
 

@@ -315,11 +315,11 @@ but decoding never computes that sum. It draws one trace (greedy decoding takes 
 
 So the key order in your schema is a statement about computation. Generation runs left to right: a `"reasoning"` field placed before `"answer"` is $$z$$, and placed after it, the reasoning can only rationalise an answer that already exists. Tam et al. saw exactly this on their Last Letter task, where 100% of GPT-3.5-turbo's JSON-mode responses put the `answer` key before the `reason` key.
 
-![Answer-first vs reasoning-first JSON drawn in generation order: with the answer first, the KV cache holds only the prompt and four syntax tokens when the answer (12355, wrong) is emitted, and the trailing reasoning field cannot change it; with reasoning first, the cache holds the worked steps 9 × 18 = 162, 162 − 29 = 133, 5 × 11 = 55, 133 + 55 = 188 before the answer (188, right)]({{ '/assets/blog/strict-json-dumber/schema-order.png' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
+![Answer-first vs reasoning-first JSON drawn in generation order: with the answer first, the KV cache holds only the prompt and four syntax tokens when the answer (123, wrong) is emitted, and the trailing reasoning field cannot change it; with reasoning first, the cache holds the worked steps 9 × 18 = 162, 162 − 29 = 133, 5 × 11 = 55, 133 + 55 = 188 before the answer (188, right)]({{ '/assets/blog/strict-json-dumber/schema-order.png' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
 
 *How to read it: read each column top to bottom, in the order the model writes it. The blue bracket marks what the model can look back at when it writes the answer. On the left that is only the question and `{"answer":`, so it has to produce the number straight away, and the reasoning written afterwards cannot change it. On the right the model has already worked through each step of the sum, so the answer is just the last result it can see. Same fields; only the order differs.*
 
-The next cell runs both schemas through real constrained decoding, with a small FSM written by hand. Inside the reasoning string it allows only tokens with no quote, backslash or control character, and it lets the model close the string. Then it forces the syntax `, "answer": ` and allows only digits, with `}` permitted after the first one. The two prompts differ only in key order. Decoding is greedy, and the answer-first run stops after the number because nothing generated later can change it.
+The next cell runs both schemas through real constrained decoding, with a small FSM written by hand. Inside the reasoning string it allows only tokens with no quote, backslash or control character, and it lets the model close the string. Then it forces the syntax `, "answer": ` and allows only digits. After the first digit the number may end: with a comma if another field follows it, with `}` if it is the last field. The two prompts differ only in key order. Decoding is greedy, and the answer-first run stops after the number because nothing generated later can change it.
 
 ```python
 CLOSE, BRIDGE = tok.convert_tokens_to_ids("}"), ', "answer": '  # syntax forced between the two fields
@@ -332,7 +332,10 @@ CLOSERS = {i: c[1:] for i, s in enumerate(pieces)
            if (c := s.removeprefix(" ")).startswith('"') and BRIDGE.startswith(c[1:])}
 REASON_MASK = STRING_OK.clone(); REASON_MASK[list(CLOSERS)] = True    # write text, or close the string
 DIGIT_MASK = torch.zeros_like(STRING_OK); DIGIT_MASK[DIGIT_IDS] = True
-NUMBER_END_MASK = DIGIT_MASK.clone(); NUMBER_END_MASK[CLOSE] = True   # after >= 1 digit, "}" may end it
+# After >= 1 digit the number may end: with a comma if another field follows it, with "}" if it is last.
+COMMAS = [i for i, s in enumerate(pieces) if s.strip() == "," or s.lstrip() == ',"']
+END_MASK = {True: DIGIT_MASK.clone(), False: DIGIT_MASK.clone()}      # keyed by answer_first
+END_MASK[True][COMMAS] = True; END_MASK[False][CLOSE] = True
 
 @torch.no_grad()
 def json_generate(question: str, answer_first: bool, max_reason: int = 200) -> tuple[int, str]:
@@ -345,14 +348,14 @@ def json_generate(question: str, answer_first: bool, max_reason: int = 200) -> t
         if forced:  # syntax the FSM dictates: no choice at all
             nxt = forced.pop(0)
         else:
-            mask = REASON_MASK if phase == "string" else (NUMBER_END_MASK if digits else DIGIT_MASK)
+            mask = REASON_MASK if phase == "string" else (END_MASK[answer_first] if digits else DIGIT_MASK)
             nxt = int(out.logits[0, -1].masked_fill(~mask, float("-inf")).argmax())
             if phase == "string" and (nxt in CLOSERS or len(emitted) >= max_reason):
                 nxt = nxt if nxt in CLOSERS else tok.convert_tokens_to_ids('"')  # close the string ...
                 forced = tok(BRIDGE[len(CLOSERS[nxt]):], add_special_tokens=False).input_ids  # ... force the rest
                 phase = "number"
             elif phase == "number":
-                if nxt == CLOSE or len(digits) == 5:
+                if nxt not in DIGIT_IDS or len(digits) == 5:
                     break
                 digits += str(DIGIT_IDS.index(nxt))
         emitted.append(nxt)
@@ -375,14 +378,14 @@ print(textwrap.fill("reasoning-first -> " + results[False][0][1], width=110))
 reasoning-first: 20/20 correct, 20/20 valid JSON
 
 Problem 1 (true answer 188): A baker makes 9 trays of 18 cookies. She sells 29 cookies, then bakes 5 more trays of 11 cookies. How many cookies does she have now?
-answer-first   -> {"answer": 12355}
+answer-first   -> {"answer": 123}
 reasoning-first -> {"reasoning": "The baker initially made 9 trays of 18 cookies, which is a total of 9 * 18 =
 162 cookies. After selling 29 cookies, she has 162 - 29 = 133 cookies left. Then she bakes 5 more trays of 11
 cookies, which is a total of 5 * 11 = 55 cookies. Adding these to the remaining cookies, she has 133 + 55 =
 188 cookies now. The answer is 188. ", "answer": 188}
 ```
 
-Answer-first gets 0/20 and reasoning-first gets 20/20, and every one of the 40 outputs parses. Same two fields, same instructions; only the order changed. On problem 1, answer-first emitted `12355` (it hit the 5-digit cap) for a true answer of 188. Reasoning-first wrote out 9 × 18 = 162, 162 − 29 = 133, 5 × 11 = 55, 133 + 55 = 188, then put 188 in the answer field.
+Answer-first gets 0/20 and reasoning-first gets 20/20, and every one of the 40 outputs parses. Same two fields, same instructions; only the order changed. On problem 1, answer-first emitted `123` for a true answer of 188. Reasoning-first wrote out 9 × 18 = 162, 162 − 29 = 133, 5 × 11 = 55, 133 + 55 = 188, then put 188 in the answer field.
 
 This is an illustration rather than a benchmark: 20 problems, one task template, one 0.5B model, greedy decoding. Larger models fit more computation into one forward pass, so expect the gap to shrink with scale and with easier problems. The direction is what the expressivity results predict.
 

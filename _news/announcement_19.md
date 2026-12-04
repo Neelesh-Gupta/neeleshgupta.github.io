@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-LATEST BLOG: [When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/)
+BLOG: [When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/)

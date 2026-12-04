@@ -81,7 +81,7 @@ print(f"torch {torch.__version__} | numpy {np.__version__} | device={device}")
 torch 2.13.0+cpu | numpy 2.3.3 | device=cpu
 ```
 
-## A short primer: frequency, the FFT and eigenvectors
+## A short revision: frequency, the FFT and eigenvectors
 
 Readers already comfortable with eigenvectors and the FFT can skip ahead to the next section.
 
@@ -279,11 +279,21 @@ One caveat applies. The gradient-flow formula is exact only for infinitely wide 
 
 ## The remedy: Fourier features in about ten lines
 
-Before the coordinates $$v$$ enter the MLP, they are mapped to
+### What is a Fourier-feature encoding?
+
+A Fourier-feature encoding is a fixed preprocessing layer placed in front of a coordinate network. Instead of passing a position directly to the MLP, it replaces the position with the sines and cosines of many random multiples of it, so that the network receives the same position described at many different frequencies. Before the coordinates $$v$$ enter the MLP, they are mapped to
 
 $$\begin{gathered} \gamma(v) = \big[\cos(2\pi B v),\ \sin(2\pi B v)\big], \\ B_{ij} \sim \mathcal{N}(0, \sigma^2) \end{gathered}$$
 
 Here $$B$$ is an $$m \times d$$ matrix of random frequencies ($$d$$ is the input dimension, 2 for an image), sampled once and never trained. In the code it is `FourierFeatures.B`, with $$m$$ = `n_features` = 128, so the MLP receives 256 inputs instead of 2.
+
+Each row $$b_j$$ of $$B$$ is one random frequency vector, and it contributes two features, $$\cos(2\pi\, b_j^\top v)$$ and $$\sin(2\pi\, b_j^\top v)$$. The product $$b_j^\top v$$ measures how far $$v$$ lies along the direction of $$b_j$$, and the sine and cosine turn that distance into a wave that completes $$\|b_j\|$$ cycles per unit length in that direction. Rows with a small norm give features that vary slowly with position; rows with a large norm give features that change rapidly. The scale σ, the standard deviation of the Gaussian from which every entry of $$B$$ is drawn, sets the typical frequency: most rows have norms of the order of σ. Using both the sine and the cosine keeps every feature vector the same length, $$\|\gamma(v)\|^2 = m$$ for every $$v$$, so the encoding changes the shape of the input without changing its size. The encoding has no trainable parameters; all learning still happens in the MLP that follows.
+
+![Six cosine features cos(2 pi b_j x) for sigma = 1 (frequencies 0.2 to 1.7) and sigma = 10 (frequencies 2.4 to 16.6), read off at a yellow position x that slides from 0.1 to 0.9; the sigma = 1 feature values change slowly while the sigma = 10 values change quickly]({{ '/assets/blog/mlps-blur-sharp-details/fourier-encoding.gif' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
+
+*Each wavy line is one feature: a cosine of the position x at one random frequency b. The yellow line marks the current position, and the bars on the right are the feature values the network receives there. With σ = 1 the frequencies are low, so the bars barely change as x moves and nearby positions look almost identical to the network. With σ = 10 the frequencies are high, so the bars change quickly and even close positions get clearly different codes, which is what lets the network draw sharp detail. Only the cosine half of six features is shown; the encoding in the post uses 128 frequencies, each with a sine and a cosine.*
+
+### Why the encoding flattens the spectrum
 
 The reason this flattens the spectrum lies in the identity $$\cos a \cos b + \sin a \sin b = \cos(a - b)$$: the dot product of two encoded points depends only on the difference between them,
 
@@ -497,7 +507,19 @@ The rule is a starting point rather than a prescription. For the image, where tr
 
 ## The physics payoff: multi-scale PINNs
 
-A PINN is a coordinate MLP $$u_\theta(x)$$ trained to satisfy a differential equation rather than to match observed data. The experiment uses the 1D Poisson problem from [Wang, Wang & Perdikaris (2021)](https://arxiv.org/abs/2012.10047):
+### What is a PINN?
+
+A physics-informed neural network (PINN) is a coordinate MLP $$u_\theta(x)$$ trained so that its output satisfies a known differential equation, rather than to match measured values of the solution. The equation itself supplies the training signal. The derivatives of the network's output with respect to its input are computed exactly by automatic differentiation and substituted into the equation; the mismatch, called the residual, is then driven toward zero at a set of collocation points $$x_1, \dots, x_N$$ spread over the domain. Boundary conditions enter as an additional penalty. For the problem used below, $$u'' = f$$ on $$(0, 1)$$ with $$u(0) = u(1) = 0$$, the loss in cell 8 is
+
+$$\begin{aligned} \mathcal{L}(\theta) = {} & \frac{\frac{1}{N}\sum_{i=1}^{N}\big(u_\theta''(x_i) - f(x_i)\big)^2}{\frac{1}{N}\sum_{i=1}^{N} f(x_i)^2} \\ & + 10 \cdot \frac{u_\theta(0)^2 + u_\theta(1)^2}{2} \end{aligned}$$
+
+The first term is the mean squared residual of the equation over the $$N = 256$$ collocation points, divided by the mean square of $$f$$ so that it reads as a relative error: a value of 1 means the network is no better than outputting a function with $$u'' = 0$$. The second term penalises any violation of the boundary conditions, with a weight of 10. The network is never shown a single value of the solution $$u$$. If both terms reach zero, the network obeys the equation at every collocation point and satisfies the boundary conditions; with enough collocation points, the only function that can do so is a close approximation of the true solution.
+
+![Illustration of a PINN loss: a candidate solution that misses the fast wiggle and the zero boundary values moves to the exact solution of u'' = f; the residual u'' - f below it shrinks to zero, and the equation term falls from 1.00 to 0, the boundary term from 0.90 to 0]({{ '/assets/blog/mlps-blur-sharp-details/pinn-loss.gif' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
+
+*An illustration of how a PINN is scored, not a training run. The teal curve is a candidate solution and the grey curve is the exact one. The candidate starts smooth, missing the fast wiggle, and sitting at 0.3 instead of 0 at both ends (yellow dots). The orange area below is the residual, the amount by which the candidate's second derivative misses f at each point; the small ticks mark every fourth collocation point. The equation term starts at 1.00 because the missing wiggle accounts for almost all of f, and the boundary term starts at 0.90. Both fall to 0 as the candidate turns into the exact solution, without the network ever being shown a value of u.*
+
+The experiment uses the 1D Poisson problem from [Wang, Wang & Perdikaris (2021)](https://arxiv.org/abs/2012.10047):
 
 $$\begin{gathered} u''(x) = f(x), \quad x \in (0, 1), \\ u(0) = u(1) = 0, \\ u(x) = \sin(2\pi x) + 0.1\sin(50\pi x) \end{gathered}$$
 
@@ -506,6 +528,22 @@ The solution combines one slow cycle with 25 fast ones, a simple stand-in for a 
 The network still learns low frequencies first, but two new factors appear. First, the loss measures $$u''$$ rather than $$u$$, and differentiating $$\sin(2\pi k x)$$ twice multiplies it by $$(2\pi k)^2$$, so the squared loss weights frequency $$k$$ by $$k^4$$. The same error therefore costs $$25^4 \approx 390{,}000$$ times more in the fast mode. Even at one tenth of the amplitude, the fast mode accounts for roughly 3,900 times more of the loss, which makes errors in the slow sine almost invisible to the optimiser. [He et al. (2026)](https://arxiv.org/abs/2603.00904) describe this tension between the network's low-frequency bias and the operator's amplification of high frequencies. Other mechanisms also cause PINNs to fail, including imbalance between loss terms ([Wang, Yu & Perdikaris, 2022](https://arxiv.org/abs/2007.14527)) and ill-conditioned loss landscapes ([Krishnapriyan et al., 2021](https://arxiv.org/abs/2109.01050)), so spectral bias is one major cause among several.
 
 Second, ReLU cannot be used. Its second derivative is zero almost everywhere, so cell 8 uses tanh activations.
+
+### What is a multi-scale PINN?
+
+A problem is multi-scale when its solution has important structure at very different sizes at the same time. The test solution here is the simplest case: a slow component that completes one cycle over the domain, plus a fast component one tenth as tall that completes 25,
+
+$$u(x) = \underbrace{\sin(2\pi x)}_{\text{slow: 1 cycle}} + \underbrace{0.1\sin(50\pi x)}_{\text{fast: 25 cycles}}$$
+
+A multi-scale PINN gives the network several Fourier-feature blocks at once, each drawn with its own σ, and joins them into one input vector:
+
+$$\gamma_{\text{multi}}(x) = \big[\gamma_{\sigma_1}(x),\ \gamma_{\sigma_2}(x)\big]$$
+
+Because the dot product of two concatenated vectors is the sum of the blocks' dot products, the input kernel of the multi-scale encoding is the sum of two stationary kernels, a wide one from $$\sigma_1$$ and a narrow one from $$\sigma_2$$. The network can therefore learn the slow trend quickly through the first block and the fast oscillation through the second, without one σ having to serve both. In cell 8, $$\sigma_1 = 1$$ and $$\sigma_2 = 20$$, so the first block's frequencies lie mostly below 2 cycles and the second block's mostly below 40.
+
+![Top: the test solution as a slow one-cycle sine plus a fast 25-cycle sine one tenth as tall. Middle: the spread of feature frequencies in a sigma = 1 block (concentrated below about 2 cycles) and a sigma = 20 block (spread thinly out to about 40 cycles), with the needed frequencies 1 and 25 marked. Bottom: sigma = 1 alone misses 25 cycles, sigma = 20 alone has few features near 1 cycle, both blocks together cover both]({{ '/assets/blog/mlps-blur-sharp-details/multi-scale-encoding.png' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
+
+*The top row builds the test solution from its two parts: a slow wave and a fast ripple one tenth as tall. The middle row shows, for each Fourier-feature block, how its random frequencies are spread: the σ = 1 block puts nearly all of them below about 2 cycles, while the σ = 20 block spreads them thinly from 0 to about 40 cycles. The green lines mark the two frequencies the solution needs. A σ = 1 block alone has nothing near 25 cycles, and a σ = 20 block alone has only a few features near 1 cycle; using both blocks covers both. The curves show the shape of each spread; their heights are not drawn to scale.*
 
 A single σ has to place its frequencies somewhere. If σ is too small, the encoding cannot reach 25 cycles; if it is too large, the slow mode is neglected, and the loss already gives that mode little weight. Wang, Wang & Perdikaris address this by using several scales at once. The `MultiScaleFF` module in this post concatenates one 64-feature block per σ at the input, whereas the original design passes each block through a shared MLP and concatenates the outputs.
 

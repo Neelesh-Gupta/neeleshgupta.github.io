@@ -34,9 +34,9 @@ toc:
   @media (max-width: 359px) { .post-content mjx-container[display] { font-size: 78% !important; } }
 </style>
 
-Coordinate networks have become a standard way to represent continuous signals. A small MLP receives a position (a pixel location, a point in space, an instant in time) and returns the value of a signal at that position: a brightness, a density, a signed distance, or the solution of a differential equation. Neural radiance fields, neural signed distance functions and physics-informed neural networks are all built on this idea, and they share a well-known weakness. Trained on raw coordinates, the network reproduces the broad shape of a signal and loses its fine detail. Edges soften. Textures wash out. Sharp physical features are smoothed away.
+Coordinate networks have become a standard way to represent continuous signals. A small MLP receives a position (a pixel location, a point in space, an instant in time) and returns the value of a signal at that position: a brightness, a density, a signed distance, or the solution of a differential equation. Neural radiance fields, neural signed distance functions and physics-informed neural networks are all built on this idea, and they share a well-known weakness. Trained on raw coordinates, the network reproduces the broad shape of a signal and loses its fine detail. Edges soften, textures wash out, and sharp physical features are smoothed away.
 
-The natural suspicion is that the network is too small to hold the detail. The experiments in this post point to a different cause: gradient descent learns coarse structure quickly and fine structure very slowly. The sections that follow trace this behaviour from a simple measurement to its explanation through the neural tangent kernel, then to a remedy of about ten lines of code, random Fourier features, including the way that remedy fails when it is pushed too far. The final part carries the same ideas into physics-informed networks, where a slow trend and a fast oscillation must be resolved together.
+The natural suspicion is that the network is too small to hold the detail. The experiments in this post point to a different cause: gradient descent learns coarse structure quickly and fine structure very slowly. The sections that follow trace this behaviour from a simple measurement, through its explanation by the neural tangent kernel, to a remedy that takes about ten lines of code: random Fourier features. The remedy has its own failure mode when it is pushed too far, and that is examined as well. The final part carries the same ideas into physics-informed networks, where a slow trend and a fast oscillation must be resolved together.
 
 Each step is paired with a short PyTorch experiment that runs on a laptop CPU. The material assumes familiarity with a PyTorch training loop; eigenvectors, the Fourier transform and kernels are introduced from first principles. All code was tested with Python 3.11.9, torch 2.13.0, numpy 2.3.3, matplotlib 3.10.8 and scikit-image 0.26.0, and the eight cells run in about five minutes in total (307 s).
 
@@ -44,15 +44,15 @@ Each step is paired with a short PyTorch experiment that runs on a laptop CPU. T
 
 Consider a plain MLP with four hidden ReLU layers of 128 units, about 50,000 parameters in total. It is trained on every other pixel of a 128×128 photograph, 4,096 pixels presented as pairs $$(x, y) \to$$ brightness, with the sole objective of memorising them. After 500 Adam steps the network produces a blurred approximation of the photograph: 20.4 dB PSNR on the training pixels and the same 20.4 dB on the held-out pixels (cell 5). The model is not overfitting, since it fails equally on both sets. It has not learned the edges at all.
 
-Now the coordinates are first passed through a fixed layer of sines and cosines, $$\gamma(v) = [\cos(2\pi B v), \sin(2\pi B v)]$$, and nothing else changes. The same network reaches 26 dB on pixels it has never seen, and with a larger frequency scale it reproduces its training pixels at 66.6 dB. That is essentially exact.
+A single change reverses the outcome. When the coordinates are first passed through a fixed layer of sines and cosines, $$\gamma(v) = [\cos(2\pi B v), \sin(2\pi B v)]$$, the same network reaches 26 dB on pixels it has never seen, and with a larger frequency scale it reproduces its training pixels at 66.6 dB, which is essentially exact.
 
-Capacity is therefore unlikely to be the obstacle. The raw network has roughly twelve parameters per training pixel, and the same hidden layers behind a Fourier-feature input (82,561 parameters, about twenty per pixel) memorise those pixels almost perfectly. What the raw network lacks is a fast route to the solution under gradient descent. Spectral bias is the name for this behaviour: gradient descent learns some frequencies far faster than others. The neural tangent kernel (NTK) makes the idea precise by assigning each frequency its own learning speed, and Fourier features reshape those speeds through a single parameter, σ. That parameter can fail in both directions. Too small, and the output stays blurry; too large, and it aliases. The same mechanism also determines whether a physics-informed neural network (PINN) can capture a fast oscillation superimposed on a slow trend.
+Capacity is therefore unlikely to be the obstacle. The raw network has roughly twelve parameters per training pixel, and the same hidden layers behind a Fourier-feature input (82,561 parameters, about twenty per pixel) memorise those pixels almost perfectly. What the raw network lacks is a fast route to the solution under gradient descent. Spectral bias is the name for this behaviour: gradient descent learns some frequencies far faster than others. The neural tangent kernel (NTK) makes the idea precise by assigning each frequency its own learning speed, and Fourier features reshape those speeds through a single parameter, σ. The parameter has to be chosen with care: if σ is too small the output stays blurry, and if it is too large the network fills the gaps between samples with false detail, an effect known as aliasing. The same mechanism also determines whether a physics-informed neural network (PINN) can capture a fast oscillation superimposed on a slow trend.
 
-The post is organised around three practical objectives:
+By the end, the reader should be able to do three things:
 
-1. Explaining why each frequency of the training error decays at its own rate, and why a ReLU MLP learns edges last.
-2. Distinguishing blur from aliasing using σ and the sample spacing, and selecting σ with a held-out sweep.
-3. Implementing a ten-line Fourier-feature encoder for any coordinate MLP or PINN, including a multi-scale variant.
+1. Explain why each frequency of the training error decays at its own rate, and why a ReLU MLP learns edges last.
+2. Distinguish blur from aliasing using σ and the sample spacing, and select σ with a held-out sweep.
+3. Implement a ten-line Fourier-feature encoder for any coordinate MLP or PINN, including a multi-scale variant.
 
 Every experimental result reported below is produced by the eight code cells. Cell 1 pins package versions, fixes the random seeds and runs everything on the CPU, so the outputs are reproducible.
 
@@ -177,13 +177,15 @@ The residual at $$k = 1$$ falls below 0.1 by step 40, and at $$k = 5$$ by step 5
 
 ## Why it happens: the NTK gives each frequency its own speed
 
-Because the weights are shared, a gradient step that reduces the error at one training point $$x'$$ also changes the prediction at every other point $$x$$. To first order, the size of that side effect is proportional to the dot product of the two gradients:
+### What is NTK?
+
+The neural tangent kernel (NTK) describes how training a network at one input changes its output at every other input. Because the weights are shared, a gradient step that reduces the error at one training point $$x'$$ also changes the prediction at every other point $$x$$. To first order, the size of that side effect is proportional to the dot product of the two gradients:
 
 $$\Theta(x, x') = \nabla_\theta f(x)^\top \nabla_\theta f(x')$$
 
 This quantity is the neural tangent kernel ([Jacot, Gabriel & Hongler, 2018](https://arxiv.org/abs/1806.07572)), where $$\nabla_\theta f(x)$$ is the derivative of the network's output at $$x$$ with respect to every weight $$\theta$$. When the two gradients are aligned, a step that corrects $$x'$$ also moves $$x$$ in the same direction. When they are orthogonal, the two points do not influence each other. Over $$n$$ training points the kernel forms an $$n \times n$$ matrix $$\Theta(X, X)$$.
 
-The kernel has a simple geometric reading. Near its initial weights $$\theta_0$$, the network is well approximated by its first-order Taylor expansion in the weights,
+The kernel has a simple geometric reading. Close to its initial weights $$\theta_0$$, the network is well approximated by its first-order Taylor expansion in the weights,
 
 $$\begin{aligned} f(x; \theta) \approx\; & f(x; \theta_0) \\ & + \nabla_\theta f(x; \theta_0)^\top (\theta - \theta_0), \end{aligned}$$
 
@@ -205,11 +207,13 @@ $$\begin{aligned} f_\infty(x) = f_0(x) &+ \Theta(x, X)\,\Theta(X, X)^{-1} \\ &\t
 
 a combination of the training residuals weighted by how strongly $$x$$ is coupled to each training point. Everything the network can learn in this regime, and how quickly it learns it, is therefore determined by $$\Theta$$, and in particular by its eigenvectors and eigenvalues.
 
-In that regime the weights change very little during training, so $$\Theta$$ stays close to its initial value, and gradient descent on the squared error with learning rate $$\eta$$, taken in the limit of small steps, gives
+### How the NTK sets the learning speed of each frequency
+
+With the kernel held fixed in this way, $$\Theta$$ can be treated as a constant matrix, and gradient descent on the squared error with learning rate $$\eta$$, taken in the limit of small steps, gives
 
 $$f_t(X) - y = e^{-\eta\,\Theta t}\,\big(f_0(X) - y\big)$$
 
-The residual at time $$t$$ equals the initial residual multiplied by the matrix $$e^{-\eta \Theta t}$$. Decomposing the residual along the eigenvectors $$v_k$$ of $$\Theta$$ simplifies this further. Along each eigenvector the matrix only stretches, so the matrix exponential reduces to a single number:
+The residual at time $$t$$ equals the initial residual multiplied by the matrix $$e^{-\eta \Theta t}$$. Decomposing it along the eigenvectors $$v_k$$ of $$\Theta$$ makes the picture much simpler, because along each eigenvector the matrix only stretches and the matrix exponential reduces to a single number:
 
 $$v_k^\top\big(f_t(X) - y\big) = e^{-\eta \lambda_k t}\; v_k^\top\big(f_0(X) - y\big)$$
 
@@ -434,7 +438,7 @@ After 500 steps the raw model has learned the coarse ring (0.10) and little else
 
 ## The aliasing trap: choosing sigma
 
-A large σ makes the kernel bump narrow. Once the bump is narrower than the gap between training samples, each sample is fitted in isolation. The network passes through every training point and, because high frequencies are now cheap to learn, oscillates in between. This is aliasing: frequencies the samples cannot resolve appear as structure that does not exist in the signal.
+A large σ makes the kernel bump narrow. Once the bump is narrower than the gap between training samples, each sample is fitted in isolation. The network passes through every training point and, because high frequencies are now cheap to learn, oscillates in between. This is aliasing: frequencies that the samples cannot resolve appear as false detail, structure that does not exist in the underlying signal.
 
 ![A 1D fit to 20 dots as sigma slides from 0.5 to 100: the fit first misses the 6-cycle wiggle, matches the truth near sigma = 3 when the inset kernel is about one dot spacing wide, then spikes through every dot with noise in between as the kernel collapses to a needle]({{ '/assets/blog/mlps-blur-sharp-details/aliasing-trap.gif' | relative_url }}){: .img-fluid .rounded .z-depth-1 style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"}
 
@@ -523,7 +527,7 @@ The experiment uses the 1D Poisson problem from [Wang, Wang & Perdikaris (2021)]
 
 $$\begin{gathered} u''(x) = f(x), \quad x \in (0, 1), \\ u(0) = u(1) = 0, \\ u(x) = \sin(2\pi x) + 0.1\sin(50\pi x) \end{gathered}$$
 
-The solution combines one slow cycle with 25 fast ones, a simple stand-in for a slow trend carrying sharp local structure, such as a boundary layer or a thermal spike. The loss requires the second derivative, computed by automatic differentiation, to match $$f$$ at 256 collocation points, together with a penalty at the boundaries.
+The solution combines one slow cycle with 25 fast ones, a simple stand-in for a slow trend carrying sharp local structure, such as a boundary layer or a thermal spike. The right-hand side $$f$$ is obtained by differentiating this solution twice, so the PINN is asked to recover a function whose second derivative is known everywhere.
 
 The network still learns low frequencies first, but two new factors appear. First, the loss measures $$u''$$ rather than $$u$$, and differentiating $$\sin(2\pi k x)$$ twice multiplies it by $$(2\pi k)^2$$, so the squared loss weights frequency $$k$$ by $$k^4$$. The same error therefore costs $$25^4 \approx 390{,}000$$ times more in the fast mode. Even at one tenth of the amplitude, the fast mode accounts for roughly 3,900 times more of the loss, which makes errors in the slow sine almost invisible to the optimiser. [He et al. (2026)](https://arxiv.org/abs/2603.00904) describe this tension between the network's low-frequency bias and the operator's amplification of high frequencies. Other mechanisms also cause PINNs to fail, including imbalance between loss terms ([Wang, Yu & Perdikaris, 2022](https://arxiv.org/abs/2007.14527)) and ill-conditioned loss landscapes ([Krishnapriyan et al., 2021](https://arxiv.org/abs/2109.01050)), so spectral bias is one major cause among several.
 
@@ -535,7 +539,7 @@ A problem is multi-scale when its solution has important structure at very diffe
 
 $$u(x) = \underbrace{\sin(2\pi x)}_{\text{slow: 1 cycle}} + \underbrace{0.1\sin(50\pi x)}_{\text{fast: 25 cycles}}$$
 
-A multi-scale PINN gives the network several Fourier-feature blocks at once, each drawn with its own σ, and joins them into one input vector:
+A single σ has to place its frequencies somewhere. If σ is too small, the encoding cannot reach 25 cycles; if it is too large, the slow mode is neglected, and the loss already gives that mode little weight. Wang, Wang & Perdikaris address this by using several scales at once. A multi-scale PINN gives the network several Fourier-feature blocks, each drawn with its own σ, and joins them into one input vector:
 
 $$\gamma_{\text{multi}}(x) = \big[\gamma_{\sigma_1}(x),\ \gamma_{\sigma_2}(x)\big]$$
 
@@ -545,9 +549,9 @@ Because the dot product of two concatenated vectors is the sum of the blocks' do
 
 *The top row builds the test solution from its two parts: a slow wave and a fast ripple one tenth as tall. The middle row shows, for each Fourier-feature block, how its random frequencies are spread: the σ = 1 block puts nearly all of them below about 2 cycles, while the σ = 20 block spreads them thinly from 0 to about 40 cycles. The green lines mark the two frequencies the solution needs. A σ = 1 block alone has nothing near 25 cycles, and a σ = 20 block alone has only a few features near 1 cycle; using both blocks covers both. The curves show the shape of each spread; their heights are not drawn to scale.*
 
-A single σ has to place its frequencies somewhere. If σ is too small, the encoding cannot reach 25 cycles; if it is too large, the slow mode is neglected, and the loss already gives that mode little weight. Wang, Wang & Perdikaris address this by using several scales at once. The `MultiScaleFF` module in this post concatenates one 64-feature block per σ at the input, whereas the original design passes each block through a shared MLP and concatenates the outputs.
+The `MultiScaleFF` module in this post concatenates one 64-feature block per σ at the input, whereas the original design passes each block through a shared MLP and concatenates the outputs.
 
-Cell 8 trains five width-64 tanh PINNs that differ only in their encoder: none, σ = 1, σ = 10, σ = 20 and multi-scale {1, 20}. Each receives 1,000 Adam steps followed by up to 500 L-BFGS iterations. The residual is normalised by the mean of $$f^2$$. Besides the relative $$L^2$$ error, the cell reports the amplitude each PINN recovers for each sine.
+Cell 8 trains five width-64 tanh PINNs. They differ only in their encoder: none, σ = 1, σ = 10, σ = 20 and multi-scale {1, 20}. Each receives 1,000 Adam steps followed by up to 500 L-BFGS iterations on the loss defined above, with the residual normalised by the mean of $$f^2$$. Besides the relative $$L^2$$ error, the cell reports the amplitude each PINN recovers for each sine.
 
 ```python
 def u_exact(x: torch.Tensor) -> torch.Tensor:

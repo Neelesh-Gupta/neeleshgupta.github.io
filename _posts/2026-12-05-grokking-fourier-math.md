@@ -217,10 +217,10 @@ Geometrically, the points $$\zeta^0, \zeta^1, \dots, \zeta^{p-1}$$ are the corne
 
 The trained network uses 5 clocks rather than 56. With a sparse set $$K$$:
 
-- At the right answer, every term equals $$\cos(0) = 1$$, so $$f(0) = |K|$$.
+- At the right answer, every term equals $$\cos(0) = 1$$, so $$f(0) = \vert K\vert $$.
 - At any wrong answer, $$m \not\equiv 0$$. Since $$p$$ is prime and $$0 < k < p$$, the product $$k m$$ is not a multiple of $$p$$ either, so the angle $$2\pi k m / p$$ is not a whole number of turns. Hence $$\cos(2\pi k m / p) < 1$$ strictly, for every $$k \in K$$.
 
-It follows that $$f(m) < |K| = f(0)$$ for every wrong answer: **the argmax is exactly $$c = (a + b) \bmod p$$ for any non-empty $$K$$, even a single frequency.** Primality is essential here. With $$p = 12$$ and $$k = 6$$, $$\cos(2\pi \cdot 6 m / 12) = \cos(\pi m)$$ also equals 1 at $$m = 2$$, so that clock cannot distinguish $$c$$ from $$c - 2$$.
+It follows that $$f(m) < \vert K\vert  = f(0)$$ for every wrong answer: **the argmax is exactly $$c = (a + b) \bmod p$$ for any non-empty $$K$$, even a single frequency.** Primality is essential here. With $$p = 12$$ and $$k = 6$$, $$\cos(2\pi \cdot 6 m / 12) = \cos(\pi m)$$ also equals 1 at $$m = 2$$, so that clock cannot distinguish $$c$$ from $$c - 2$$.
 
 ### Exact, but with a thin margin
 
@@ -364,7 +364,7 @@ The same questions are now being studied at scale. [Li, Fan & Zhou (2025)](https
 
 ### Clock and Pizza: more than one circuit
 
-[Zhong et al. (2023)](https://arxiv.org/abs/2306.17844) found that modular addition admits more than one Fourier-based solution. Their *Pizza* algorithm also places numbers on circles but skips the multiplication in the rotation step, producing logits proportional to $$|\cos(\omega_k(a-b)/2)| \cdot \cos(\omega_k(a+b-c))$$, which requires only an absolute value. Which algorithm a network learns depends on its architecture. The authors interpolate between learned and constant attention using an "attention rate": the Clock algorithm dominates above a phase-change rate and Pizza below it, and deeper networks more often learn non-circular variants. The statement that "the network learns a clock" therefore holds for the architecture studied by Nanda et al. What carries over between the two algorithms is the shared ingredient: circles, and waves that interfere constructively at the right answer.
+[Zhong et al. (2023)](https://arxiv.org/abs/2306.17844) found that modular addition admits more than one Fourier-based solution. Their *Pizza* algorithm also places numbers on circles but skips the multiplication in the rotation step, producing logits proportional to $$\vert \cos(\omega_k(a-b)/2)\vert  \cdot \cos(\omega_k(a+b-c))$$, which requires only an absolute value. Which algorithm a network learns depends on its architecture. The authors interpolate between learned and constant attention using an "attention rate": the Clock algorithm dominates above a phase-change rate and Pizza below it, and deeper networks more often learn non-circular variants. The statement that "the network learns a clock" therefore holds for the architecture studied by Nanda et al. What carries over between the two algorithms is the shared ingredient: circles, and waves that interfere constructively at the right answer.
 
 ### Grokking without weight decay
 

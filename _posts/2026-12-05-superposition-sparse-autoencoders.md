@@ -58,11 +58,11 @@ Readers who work through the post will be able to:
 
 ## Why nearly orthogonal directions are cheap
 
-Requiring exactly zero dot products limits $$\mathbb{R}^d$$ to $$d$$ vectors. Relaxing the requirement to $$ert v_i^\top v_jert  \le \epsilon$$ makes the count grow exponentially in $$d$$. The cosine between two random unit vectors in $$\mathbb{R}^d$$ is approximately Gaussian with mean 0 and variance $$1/d$$. In 512 dimensions that is a standard deviation of 0.044, so two random directions typically lie within about 2.5° of a right angle. The same concentration of measure that underlies the Johnson-Lindenstrauss lemma (for which [Dasgupta & Gupta, 2003](https://doi.org/10.1002/rsa.10073) give an elementary proof) shows that there exist $$\exp(c\,\epsilon^2 d)$$ unit vectors with every pairwise $$ert \cosert  \le \epsilon$$.
+Requiring exactly zero dot products limits $$\mathbb{R}^d$$ to $$d$$ vectors. Relaxing the requirement to $$\vert v_i^\top v_j\vert  \le \epsilon$$ makes the count grow exponentially in $$d$$. The cosine between two random unit vectors in $$\mathbb{R}^d$$ is approximately Gaussian with mean 0 and variance $$1/d$$. In 512 dimensions that is a standard deviation of 0.044, so two random directions typically lie within about 2.5° of a right angle. The same concentration of measure that underlies the Johnson-Lindenstrauss lemma (for which [Dasgupta & Gupta, 2003](https://doi.org/10.1002/rsa.10073) give an elementary proof) shows that there exist $$\exp(c\,\epsilon^2 d)$$ unit vectors with every pairwise $$\vert \cos\vert  \le \epsilon$$.
 
 There is also a limit on how small the worst overlap can be made. For $$N > d$$ unit vectors, the Welch bound ([Welch, 1974](https://doi.org/10.1109/TIT.1974.1055219)) states that the worst pair overlaps by at least
 
-$$\max_{i \neq j} ert v_i^\top v_jert  \;\ge\; \sqrt{\frac{N - d}{d\,(N - 1)}}.$$
+$$\max_{i \neq j} \vert v_i^\top v_j\vert  \;\ge\; \sqrt{\frac{N - d}{d\,(N - 1)}}.$$
 
 At $$N = d$$ the bound is 0, which an orthonormal basis attains, and as $$N \to \infty$$ it approaches $$1/\sqrt{d}$$. It holds because the Gram matrix $$V^\top V$$ has $$N$$ ones on its diagonal but rank at most $$d$$, which forces some off-diagonal entries to be large. The bound charges for *absolute* overlap, so a cosine of $$-0.8$$ counts as heavily as $$+0.8$$. This detail matters later, because the toy model treats the two signs very differently.
 
@@ -158,7 +158,7 @@ Column $$w_i$$ of $$W \in \mathbb{R}^{m \times n}$$ is the direction assigned to
 
 $$(W^\top W x)_i \;=\; \underbrace{\Vert w_i\Vert ^2\, x_i}_{\text{self term}} \;+\; \underbrace{\sum_{j \neq i} (w_i^\top w_j)\, x_j}_{\text{interference}}.$$
 
-Without the ReLU, interference passes straight into the output. The best a linear model can then do is store the $$m$$ most important features on orthogonal directions and discard the rest, which is the PCA solution. The ReLU changes this. Suppose only feature $$j$$ is active. An inactive output $$i$$ then has pre-activation $$(w_i^\top w_j)\,x_j + b_i$$. When the overlap is negative and the bias is not positive, the pre-activation is negative, and the ReLU returns exactly the correct value, 0, at no cost. A small positive overlap can be cancelled by a negative bias. Only a positive term $$(w_i^\top w_j)\,x_j$$ larger than $$ert b_iert $$ leaks into the output.
+Without the ReLU, interference passes straight into the output. The best a linear model can then do is store the $$m$$ most important features on orthogonal directions and discard the rest, which is the PCA solution. The ReLU changes this. Suppose only feature $$j$$ is active. An inactive output $$i$$ then has pre-activation $$(w_i^\top w_j)\,x_j + b_i$$. When the overlap is negative and the bias is not positive, the pre-activation is negative, and the ReLU returns exactly the correct value, 0, at no cost. A small positive overlap can be cancelled by a negative bias. Only a positive term $$(w_i^\top w_j)\,x_j$$ larger than $$\vert b_i\vert $$ leaks into the output.
 
 In the code, `W`, `b` and `importance` correspond to $$W$$, $$b$$ and $$I_i$$; `sample_features` draws $$x$$ at sparsity $$S$$, and `train_toy` trains one model per sparsity value in parallel. Cell 3 trains a linear model and a ReLU model at $$S = 0.9$$ and prints the norms $$\Vert w_i\Vert $$. It then activates feature 0 alone and splits each ReLU output into self term, interference and bias, using an `assert` to confirm that the decomposition is exact.
 

@@ -1,0 +1,508 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier Math of Grokking | Neelesh Gupta </title> <meta name="author" content="Neelesh Gupta"> <meta name="description" content="How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end."> <meta name="keywords" content="Neelesh Gupta, machine learning, computer vision, geometric deep learning, graph neural networks, AI for science, LLM memory"> <meta property="og:site_name" content="Neelesh Gupta"> <meta property="og:type" content="article"> <meta property="og:title" content="Neelesh Gupta | Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier Math of Grokking"> <meta property="og:url" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/grokking-fourier-math/"> <meta property="og:description" content="How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end."> <meta property="og:image" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/img/neelesh_iit_roorkee.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier Math of Grokking"> <meta name="twitter:description" content="How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end."> <meta name="twitter:image" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/img/neelesh_iit_roorkee.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Neelesh Gupta"
+        },
+        "url": "https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/grokking-fourier-math/",
+        "@type": "BlogPosting",
+        "description": "How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end.",
+        "headline": "Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier Math of Grokking",
+        
+        "sameAs": ["https://scholar.google.com/citations?user=JXLzjDsAAAAJ","https://github.com/Neelesh-Gupta","https://www.linkedin.com/in/neelesh-gupta-92b2bb2b5",null],
+        
+        "name": "Neelesh Gupta",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/neeleshgupta.github.io/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/neeleshgupta.github.io/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%A7%A0&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/neeleshgupta.github.io/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/grokking-fourier-math/"> <script src="/neeleshgupta.github.io/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/neeleshgupta.github.io/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/neeleshgupta.github.io/"> <span class="font-weight-bold">Neelesh</span> Gupta </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/">About </a> </li> <li class="nav-item active"> <a class="nav-link" href="/neeleshgupta.github.io/blog/">Blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/publications/">Publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/projects/">Projects </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/repositories/">Repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link"><i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier Math of Grokking</h1> <p class="post-meta"> Created on December 05, 2026 </p> <p class="post-tags"> <a href="/neeleshgupta.github.io/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/neeleshgupta.github.io/blog/tag/grokking"> <i class="fa-solid fa-hashtag fa-sm"></i> grokking</a>   <a href="/neeleshgupta.github.io/blog/tag/interpretability"> <i class="fa-solid fa-hashtag fa-sm"></i> interpretability</a>   <a href="/neeleshgupta.github.io/blog/tag/fourier"> <i class="fa-solid fa-hashtag fa-sm"></i> fourier</a>   <a href="/neeleshgupta.github.io/blog/tag/weight-decay"> <i class="fa-solid fa-hashtag fa-sm"></i> weight-decay</a>   <a href="/neeleshgupta.github.io/blog/tag/training-dynamics"> <i class="fa-solid fa-hashtag fa-sm"></i> training-dynamics</a>   ·   <a href="/neeleshgupta.github.io/blog/category/machine-learning"> <i class="fa-solid fa-tag fa-sm"></i> machine-learning</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <style>
+  /* This post only: fill the whole window, and keep everything inside it so nothing slides sideways. */
+  @media (min-width: 576px) {
+    .container[role="main"], .navbar .container, footer .container { max-width: calc(100vw - 32px); }
+    .container[role="main"] > .row > .col-sm-3 { flex: 0 0 16%; max-width: 16%; }
+    .container[role="main"] > .row > .col-sm-9 { flex: 0 0 84%; max-width: 84%; }
+  }
+  .post-content img { max-width: 100% !important; height: auto; }
+  /* display equations: the widest ones are split onto several lines; any leftover shrinks inside its own box */
+  mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  /* tables fit the column and wrap their text */
+  .post-content table { width: 100%; table-layout: fixed; }
+  .post-content th, .post-content td { overflow-wrap: anywhere; word-break: normal; }
+  @media (max-width: 575px) {
+    .post-content mjx-container[display] { font-size: 90% !important; }
+    .post-content table { font-size: 82%; }
+    .post-content table td, .post-content table th { padding: .4rem .3rem; }
+  }
+</style> <p>Few training curves in deep learning are as puzzling as the one behind grokking. A small Transformer learns to add numbers modulo 113, fits every one of its training examples within the first fifteen hundred steps, and then appears to stall. Its accuracy on unseen pairs stays at the level of random guessing for thousands of further steps. Then, with no new data and no change to the training recipe, that accuracy climbs to almost 100% in a comparatively short burst. It is tempting to read the burst as a sudden moment of insight.</p> <p>The published analyses of this experiment tell a quieter story. Throughout the long flat stretch, the network is assembling a compact algorithm that places numbers on circles and adds them with the angle-addition identities of trigonometry, while weight decay slowly dismantles the lookup table it built first. The jump in accuracy marks the point at which that gradual reorganization finally becomes visible to a thresholded metric.</p> <p>This article follows that account from the inside out. It describes the circuit the network learns, proves that the circuit produces exactly the right answer, explains why training eventually prefers it to memorization, and then turns to measurement: why accuracy hides the transition, and which signals reveal it thousands of steps earlier. The treatment is theoretical. Every training curve and number is taken from the papers cited along the way, and the only background assumed is university-level machine learning: embeddings, a Transformer block, softmax cross-entropy and the AdamW optimizer.</p> <h2 id="generalization-that-arrives-thousands-of-steps-late">Generalization that arrives thousands of steps late</h2> <p>The phenomenon was first reported by <a href="https://arxiv.org/abs/2201.02177" rel="external nofollow noopener" target="_blank">Power et al.</a> in 2022. They trained small Transformers on tables of modular arithmetic, such as \(a \div b \bmod 97\) with half of all pairs used for training. Training accuracy was close to perfect before \(10^3\) optimization steps. Validation accuracy showed almost no sign of generalization until about \(10^5\) steps and reached the same level only near \(10^6\), roughly a thousand times more steps than fitting the training set had taken. Nothing changed in between: there was no new data, no schedule change, and training accuracy had been near 100% throughout. The authors called the delayed jump <em>grokking</em>.</p> <p><a href="https://arxiv.org/abs/2301.05217" rel="external nofollow noopener" target="_blank">Nanda et al. (2023)</a> reproduced the effect in a cleaner setting, which this article follows throughout. The task is \((a + b) \bmod 113\), the model is trained on 30% of all pairs, and training is full-batch, so one step equals one epoch. The network has memorized its training set by about step 1,400. Validation accuracy remains near chance (\(1/113 \approx 0.9\%\)) long after that point, and “after around 10,000 epochs, the network generalizes and test accuracy increases to near 100%.”</p> <p>Conventional wisdom reads perfect training accuracy combined with chance-level validation accuracy as overfitting, and treats overfitting as the end of useful training. That raises an obvious question: what is the optimizer doing for some eight thousand steps when the training loss has almost nothing left to give?</p> <p>The answer begins with a concrete result. A network can perform modular addition <em>exactly</em> by placing numbers on circles and applying the angle-addition identities from high-school trigonometry, and once that circuit is understood, the rest of the behavior follows from it:</p> <ul> <li>What is learned: a “clock” that turns addition into rotation.</li> <li>Why the answer is exact: waves at a few frequencies reinforce one another only at the correct answer.</li> <li>Why training prefers it: the clock needs far less weight norm than a lookup table, and weight decay steadily penalizes norm.</li> <li>Why the change looks sudden: the clock grows smoothly, but accuracy is a thresholded metric that registers it only at the end.</li> </ul> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/grokking-dashboard.gif" alt="Schematic four-panel dashboard after Nanda et al. (2023): train accuracy saturates by step 1.4k while validation accuracy stays flat until about 9.4k; meanwhile the weight norm falls, restricted loss falls and excluded loss rises during circuit formation, before validation accuracy jumps in cleanup" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>How to read this animation: all four panels share the same horizontal axis, the training step. Panel (a) shows the puzzle itself: training accuracy reaches 100% early, while validation accuracy stays flat until roughly step 9,400. Panels (b) to (d) show what changes underneath during that flat stretch: the overall size of the weights shrinks, the loss of the clock-only part of the network falls, and the loss with the clock removed rises. The curves are sketched to match the shapes reported by Nanda et al. (2023); they are not measured data.</em></p> <h2 id="modular-addition-as-a-laboratory">Modular addition as a laboratory</h2> <p>Training dynamics are usually hard to study for two reasons: the full space of inputs a model might see cannot be enumerated, and the algorithm it ought to learn is unknown. Modular addition removes both obstacles.</p> <p>The input space is finite. There are \(113^2 = 12{,}769\) ordered pairs \((a, b)\), and every one of them can be listed and scored. A random 30% (3,830 pairs) forms the training set, and the remaining 8,939 form the validation set, pairs the model never sees during training. A lookup table built from the 3,830 training pairs carries no information about the other 8,939, so memorization and generalization separate cleanly: only a representation of the rule itself can transfer. Because the correct algorithm is known in advance, the trained network’s internals can be checked directly against it.</p> <p>The model studied by Nanda et al. is deliberately small. Its input consists of three tokens, \(a\), \(b\) and “=” (an equals-sign token that marks the end of the question, so every input reads like the prompt “17 28 =” and the answer is predicted right after it). The model produces logits over the 113 possible answers at the “=” position. It has a single Transformer layer: an embedding of width 128, four attention heads, an MLP with 512 ReLU neurons, no LayerNorm, and an unembedding back to the 113 answers. Training uses full-batch AdamW with learning rate \(10^{-3}\) and weight decay \(\lambda = 1\). That unusually large weight decay turns out to be central to the story.</p> <h2 id="numbers-as-points-on-a-clock">Numbers as points on a clock</h2> <h3 id="a-clock-with-113-hours">A clock with 113 hours</h3> <p>”\(x \bmod 113\)” means the remainder left when \(x\) is divided by 113. Addition modulo 113 therefore works in two steps: add the two numbers as usual, then keep only the remainder after dividing by 113. Three examples cover every case:</p> <ul> <li>\(17 + 28 = 45\). The sum is below 113, so nothing is removed and the answer is 45.</li> <li>\(100 + 20 = 120 = 113 + 7\). One full 113 is removed and the answer is 7.</li> <li>\(112 + 112 = 224 = 113 + 111\). This is the largest possible sum, and the answer is 111.</li> </ul> <p>A remainder after dividing by 113 can never be 113 or more, since another 113 could then be taken out. The only possible results are therefore \(0, 1, \dots, 112\): exactly 113 values, with 112 as the largest. The inputs \(a\) and \(b\) are drawn from the same 113 values, and the model picks its answer from among them, so every question has exactly 113 candidate answers.</p> <p>The number 113 itself is the modulus chosen by Nanda et al. Its one property that matters for this article is that it is prime (divisible only by 1 and itself). That fact is used twice below: it guarantees that every clock uses all of its positions, and it guarantees that even a single clock points to exactly the right answer. Any other prime would behave the same way.</p> <p>A familiar wall clock already performs this arithmetic, modulo 12 instead of 113. Writing the top of the dial as 0, a clock shows the hours \(0, 1, \dots, 11\), and 5 hours after 9 o’clock it reads 2, because \(9 + 5 = 14 = 12 + 2\). A clock with 113 hours, labelled 0 to 112, does the same for this task. Starting with the hand at hour \(a\) and moving it forward \(b\) hours, the hand lands on \((a + b) \bmod 113\). Passing hour 112 brings it back to 0 with no special rule, because travelling around a circle performs the wrap-around automatically; a clock never needs an “if the sum is larger than 112, subtract 113” step.</p> <p>The network ends up using precisely this idea. When each number is represented as a position on a circle, addition becomes rotation.</p> <h3 id="from-one-clock-to-many">From one clock to many</h3> <p>Place the number \(x\) at angle \(\omega_1 x\) on the unit circle, where \(\omega_1 = 2\pi / 113\). Its coordinates are \((\cos \omega_1 x, \sin \omega_1 x)\). Number 0 sits at angle 0, number 1 one notch further round, and so on. Adding \(b\) rotates every point by the angle \(\omega_1 b\), and since \(\omega_1 \cdot 113 = 2\pi\) is a full turn, 113 lands back on 0.</p> <p>Nothing requires the hand to advance by one notch per number. Define frequency \(k\) by the angle</p> \[\omega_k = \frac{2\pi k}{p}, \qquad p = 113,\] <p>and place \(x\) at angle \(\omega_k x\). The hand now jumps \(k\) notches for each unit increase in \(x\). With \(k = 14\), the numbers \(0, 1, 2, \dots, 8\) land on notches \(0, 14, 28, \dots, 112\), and 9 lands on notch 13 (since \(126 - 113 = 13\)). The arrangement looks scrambled, yet two properties survive.</p> <ol> <li>Every frequency uses all 113 notches. Because 113 is prime, multiplication by \(k\) (for \(1 \le k \le 112\)) permutes the numbers modulo 113, so no two numbers ever share a notch.</li> <li>Addition is still rotation. \(\omega_k (a + b) = \omega_k a + \omega_k b\), so adding \(b\) rotates every point on clock \(k\) by \(\omega_k b\).</li> </ol> <p>The network therefore has 56 distinct clocks available, each a valid way of turning addition into rotation. The reason the count is 56 appears below.</p> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/clock-embedding.gif" alt="The 113 numbers on a clock: at k=1 consecutive numbers sit on adjacent notches; morphing to k=14 scrambles the order but every number keeps its own notch; adding b=28 rotates every point rigidly, carrying 17 onto the notch of 45" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>Each dot is one of the numbers 0 to 112 placed on a circle. With k = 1, neighboring numbers sit side by side; switching to k = 14 shuffles their order, but every number still has its own spot. Adding 28 then turns the whole circle by one fixed angle, which carries the dot for 17 onto the spot previously occupied by 45, because 17 + 28 = 45.</em></p> <h3 id="the-fourier-basis-on-113-points">The Fourier basis on 113 points</h3> <p>A function \(f\) that assigns a number to each of \(x = 0, 1, \dots, 112\) is simply a list of 113 numbers, and therefore a vector in \(\mathbb{R}^{113}\). Each column of the embedding matrix (one of its 128 coordinates, read as a function of which token came in) is a vector of exactly this kind.</p> <p>The <em>Fourier basis</em> on \(\mathbb{Z}_{113}\) is the following set of 113 vectors:</p> \[\mathbf{1}, \quad \cos(\omega_k x), \quad \sin(\omega_k x), \quad k = 1, \dots, 56.\] <p>Here \(\mathbf{1}\) is the constant vector, and each \(\cos(\omega_k x)\) is the vector whose \(x\)-th entry is \(\cos(2\pi k x / 113)\). This gives \(1 + 2 \times 56 = 113\) vectors, matching the dimension of the space. The list stops at 56 because frequency \(113 - k\) is frequency \(k\) running backwards (\(\cos(\omega_{p-k} x) = \cos(\omega_k x)\) and \(\sin(\omega_{p-k} x) = -\sin(\omega_k x)\)), so it contributes no new direction.</p> <p>These vectors are mutually orthogonal. For \(j, k \in \{1, \dots, 56\}\):</p> \[\begin{aligned} \sum_{x=0}^{p-1} \cos(\omega_j x)\cos(\omega_k x) &amp;= \frac{p}{2}\,\delta_{jk}, \\ \sum_{x=0}^{p-1} \sin(\omega_j x)\sin(\omega_k x) &amp;= \frac{p}{2}\,\delta_{jk}, \\ \sum_{x=0}^{p-1} \cos(\omega_j x)\sin(\omega_k x) &amp;= 0, \end{aligned}\] <p>where \(\delta_{jk}\) is 1 if \(j = k\) and 0 otherwise. All three identities rest on a single fact: summing \(\cos(\omega_m x)\) or \(\sin(\omega_m x)\) over all 113 values of \(x\) gives zero unless \(m\) is a multiple of 113. (The product-to-sum formulas turn each product above into sums of this kind with \(m = j \pm k\), and the fact itself is proved in the section on interference below.) Geometrically, the points \(\omega_m x\) for \(x = 0, \dots, 112\) are spread evenly around the circle, so their coordinates cancel.</p> <p>Since 113 orthogonal vectors in a 113-dimensional space form a basis, the <strong>discrete Fourier transform (DFT)</strong> amounts to expressing a vector in this basis. After normalization it is an orthogonal change of coordinates. The coefficient on \(\cos(\omega_k x)\) is \(\frac{2}{p}\sum_x f(x)\cos(\omega_k x)\), and the same formula with \(\sin\) gives the other half. The 113 numbers are unchanged; they are simply viewed in coordinates where “how much of this vector lives on clock \(k\)” is a single readable quantity.</p> <p>Applying this to the embedding matrix \(W_E\) (113 rows, one per number, and 128 columns) means taking the DFT of every column and summing the squared coefficients at each frequency \(k\). A randomly initialized embedding spreads its energy across all 56 frequencies. Nanda et al. found that the trained \(W_E\) “only has significant nonnegligible norm at 6 frequencies,” five of which carry the algorithm: the <strong>key frequencies</strong> \(K = \{14, 35, 41, 42, 52\}\). For each key frequency, the embedding therefore stores where every number sits on that clock, namely the pair \((\cos \omega_k a, \sin \omega_k a)\), within some two-dimensional plane of the 128-dimensional space.</p> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/clock-primer.png" alt="Two 113-notch clocks: on clock k=1 the numbers 0-3 sit on neighbouring notches; on clock k=14 the numbers 0, 1, 2 sit 14 notches apart and 9 lands on notch 13, yet every number keeps its own notch because 113 is prime; a side panel shows the DFT turning one embedding coordinate into a spectrum with a few tall bars" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>The two clocks show the same 113 numbers arranged at two different speeds; because 113 is prime, no two numbers ever land on the same notch. The panel on the right shows what the Fourier transform does to one column of the embedding: it turns 113 raw numbers into a bar chart of how much of that column lives on each clock. In the trained network a handful of bars at the key frequencies dominate. The bar heights here are illustrative.</em></p> <h2 id="how-the-network-adds-the-clock-circuit">How the network adds: the Clock circuit</h2> <p>With five clocks stored in the embedding, a single input \((a, b)\) can be followed through the network. Nanda et al. reverse-engineered the algorithm as three steps, and <a href="https://arxiv.org/abs/2306.17844" rel="external nofollow noopener" target="_blank">Zhong et al. (2023)</a> later gave it the name <strong>Clock</strong> algorithm.</p> <p><strong>Step 1: embed.</strong> For each key frequency \(k \in K\), token \(a\) becomes the point \((\cos \omega_k a, \sin \omega_k a)\) on clock \(k\), and token \(b\) becomes \((\cos \omega_k b, \sin \omega_k b)\).</p> <p><strong>Step 2: rotate.</strong> The network needs the point corresponding to \(a + b\), and the angle-addition identities construct it from the two points already available:</p> \[\begin{aligned} \cos\big(\omega_k(a+b)\big) &amp;= \cos(\omega_k a)\cos(\omega_k b) \\ &amp;\quad - \sin(\omega_k a)\sin(\omega_k b) \end{aligned}\] \[\begin{aligned} \sin\big(\omega_k(a+b)\big) &amp;= \sin(\omega_k a)\cos(\omega_k b) \\ &amp;\quad + \cos(\omega_k a)\sin(\omega_k b) \end{aligned}\] <p>In geometric terms this is multiplication of unit complex numbers, \(e^{i\omega_k a} \cdot e^{i\omega_k b} = e^{i\omega_k (a+b)}\): multiplying two points on the unit circle adds their angles. The right-hand sides contain <em>products</em> of a feature of \(a\) with a feature of \(b\). A linear layer cannot compute a product. This step therefore requires the network’s nonlinear components, and according to Nanda et al. it “is computed in the attention and MLP layers”. The attention heads are approximately bilinear (their attention weights multiply the value-output vectors to create degree-2 terms), and the ReLU neurons of the MLP complete the sums. All of this takes place at the “=” position, where the answer is read out.</p> <p><strong>Step 3: read out.</strong> For each candidate answer \(c\), the output weights compare the rotated point with the position of \(c\) on the same clock. That comparison is the dot product of the unit vectors \((\cos \omega_k(a+b), \sin \omega_k(a+b))\) and \((\cos \omega_k c, \sin \omega_k c)\):</p> \[\begin{aligned} \text{logit}(c) &amp;\approx \sum_{k \in K} \alpha_k \Big[\cos\big(\omega_k(a+b)\big)\cos(\omega_k c) \\ &amp;\qquad\qquad + \sin\big(\omega_k(a+b)\big)\sin(\omega_k c)\Big] \\ &amp;= \sum_{k \in K} \alpha_k \cos\big(\omega_k(a + b - c)\big). \end{aligned}\] <p>The bracketed term is the cosine of the angle between two clock hands, one pointing at \(a + b\) and the other at \(c\). The weight \(\alpha_k &gt; 0\) sets how strongly clock \(k\) votes. The logit for answer \(c\) therefore measures how closely \(c\) lines up with \(a + b\), summed over five clocks. According to the paper, this single formula “explains 95% of the variance in the original logits.” The final step is carried out by the unembedding matrix multiplied by the MLP’s output weights, which Nanda et al. treat as a single readout matrix.</p> <p>This is the sense in which grokking has a provable answer to the question of what was learned. Rather than asking which of roughly a quarter of a million weights matter, the analysis reduces to asking which five clocks the network uses and how strongly each one votes.</p> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/clock-circuit.png" alt="The Clock algorithm in three steps: embed tokens a and b on five clocks, rotate with the angle-addition identities computed by attention and the MLP at the '=' position, then read out logit(c) as a sum of cos(w_k(a+b-c)) whose argmax is (a+b) mod 113" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>The diagram follows one input through the network from top to bottom. The two numbers are first placed on five clocks; attention and the MLP then combine them into the rotated position for a + b; finally, the output layer scores every candidate answer by how closely its own position lines up with that result. In this idealized circuit the highest score always belongs to (a + b) mod 113, as the next section proves.</em></p> <h2 id="why-the-answer-comes-out-exactly-right">Why the answer comes out exactly right</h2> <p>The logit formula depends on \(a\), \(b\) and \(c\) only through \(m = a + b - c\), and the correct answer is the \(c\) with \(m \equiv 0 \pmod{113}\). Whether the circuit produces the right answer is therefore a question about a single function:</p> \[f(m) = \sum_{k \in K} \cos\!\left(\frac{2\pi k m}{p}\right).\] <p>For now, assume every \(\alpha_k = 1\); unequal positive weights do not change the argument.</p> <h3 id="when-every-frequency-votes">When every frequency votes</h3> <p>Begin with the case in which all frequencies contribute. The claim is:</p> \[\begin{aligned} S(m) &amp;= \sum_{k=1}^{p-1} \cos\!\left(\frac{2\pi k m}{p}\right) \\ &amp;= \begin{cases} p - 1 &amp; \text{if } m \equiv 0 \pmod p,\\ -1 &amp; \text{otherwise.} \end{cases} \end{aligned}\] <p><em>Proof.</em> Let \(\zeta = e^{2\pi i m / p}\), so the \(k\)-th term is the real part of \(\zeta^k\). If \(m \equiv 0\), every \(\zeta^k = 1\) and the sum is \(p - 1\). Otherwise \(\zeta \ne 1\) but \(\zeta^p = 1\), and the geometric series gives</p> \[\begin{aligned} \sum_{k=0}^{p-1} \zeta^k &amp;= \frac{\zeta^p - 1}{\zeta - 1} = 0 \\ \Longrightarrow\quad \sum_{k=1}^{p-1} \zeta^k &amp;= -1 , \end{aligned}\] <p>whose real part is \(S(m) = -1\). This completes the proof.</p> <p>Geometrically, the points \(\zeta^0, \zeta^1, \dots, \zeta^{p-1}\) are the corners of a regular 113-gon, which is balanced about its center, so they sum to zero. (This is the same cancellation that produced orthogonality in the Fourier basis.) Pairing frequency \(k\) with \(113 - k\), the 56 distinct frequencies give exactly 56 at the right answer and exactly \(-\tfrac12\) at each of the 112 wrong ones: a perfect spike.</p> <h3 id="five-frequencies-suffice-when-the-modulus-is-prime">Five frequencies suffice when the modulus is prime</h3> <p>The trained network uses 5 clocks rather than 56. With a sparse set \(K\):</p> <ul> <li> <table> <tbody> <tr> <td>At the right answer, every term equals \(\cos(0) = 1\), so $$f(0) =</td> <td>K</td> <td>$$.</td> </tr> </tbody> </table> </li> <li>At any wrong answer, \(m \not\equiv 0\). Since \(p\) is prime and \(0 &lt; k &lt; p\), the product \(k m\) is not a multiple of \(p\) either, so the angle \(2\pi k m / p\) is not a whole number of turns. Hence \(\cos(2\pi k m / p) &lt; 1\) strictly, for every \(k \in K\).</li> </ul> <table> <tbody> <tr> <td>It follows that $$f(m) &lt;</td> <td>K</td> <td>= f(0)\(for every wrong answer: **the argmax is exactly\)c = (a + b) \bmod p\(for any non-empty\)K\(, even a single frequency.** Primality is essential here. With\)p = 12\(and\)k = 6\(,\)\cos(2\pi \cdot 6 m / 12) = \cos(\pi m)\(also equals 1 at\)m = 2\(, so that clock cannot distinguish\)c\(from\)c - 2$$.</td> </tr> </tbody> </table> <h3 id="exact-but-with-a-thin-margin">Exact, but with a thin margin</h3> <p>For the inputs \(a = 17\), \(b = 28\), the right answer is \(c = 45\). Using only \(k = 14\), the closest competitors are the numbers whose hands sit one notch away from that of 45 on clock 14. Because \(14 \times 8 = 112 \equiv -1 \pmod{113}\), they are \(m = \pm 8\), that is, \(c = 37\) and \(c = 53\). Their logit is \(\cos(2\pi/113) \approx 0.99845\), against 1 for the right answer: a margin of about 0.0015. The circuit is exact, yet any noise in a real network’s logits would easily overturn a margin that small. The nearest competitor is also 8 away from the answer rather than 1, because each clock defines “nearby” in its own way.</p> <p>Additional clocks resolve the problem because each clock’s near-misses fall on different values of \(c\), while only \(c = 45\) receives a full vote from all of them. Because cosine is symmetric, wrong answers always tie in mirror-image pairs, one as far above 45 as the other is below it. With equal weights, adding the frequencies one at a time gives:</p> <table> <thead> <tr> <th>clocks used</th> <th>logit at \(c = 45\)</th> <th>best wrong answers (tied)</th> <th>their logit</th> <th>margin</th> </tr> </thead> <tbody> <tr> <td>{14}</td> <td>1</td> <td>37 and 53</td> <td>0.998</td> <td>0.0015</td> </tr> <tr> <td>{14, 35}</td> <td>2</td> <td>29 and 61</td> <td>1.955</td> <td>0.045</td> </tr> <tr> <td>{14, 35, 41}</td> <td>3</td> <td>100 and 103</td> <td>2.329</td> <td>0.671</td> </tr> <tr> <td>{14, 35, 41, 42}</td> <td>4</td> <td>29 and 61</td> <td>3.241</td> <td>0.759</td> </tr> <tr> <td>{14, 35, 41, 42, 52}</td> <td>5</td> <td>29 and 61</td> <td>2.590</td> <td>2.410</td> </tr> </tbody> </table> <p>The margin grows from 0.0015 to 2.41, roughly half the height of the peak. This is <strong>constructive interference</strong> at the right answer and <strong>destructive interference</strong> everywhere else, the same effect that allows a sum of waves to form a sharp pulse. The trained network also learns unequal \(\alpha_k\) and scales up its logits, so that the softmax converts this margin into near-certain confidence.</p> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/wave-interference.gif" alt="The waves cos(w_k (45 - c)) for k=14, 35, 41, 42 and 52 added one at a time: with k=14 alone many peaks are nearly tied, and as clocks are added only c=45 keeps growing, reaching 5 against a best wrong answer of 2.59" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>Each thin line is one clock’s vote for every possible answer c from 0 to 112, and the thick yellow line is their running total. A single clock produces many near-ties. As more clocks are added, their votes agree only at c = 45, so the peak there keeps growing while every other peak stays low. The counter shows the margin listed in the table above.</em></p> <p>The circuit is therefore exact, and with five clocks its margin is comfortable. That leaves the central question: if this solution exists and also fits the training set, why does training spend its first 1,400 steps building something else, and the following 8,000 slowly switching over?</p> <h2 id="why-training-eventually-prefers-the-clock">Why training eventually prefers the clock</h2> <p>There are at least two ways for the network to drive training loss to zero. It can build a lookup table that stores, for each of the 3,830 training pairs, enough to push that pair’s answer above the others. Alternatively, it can build the clock: five frequencies together with the circuitry that rotates and reads them out. On the training set the two are indistinguishable. They differ in how much weight norm each requires and in how readily gradient descent finds them.</p> <h3 id="a-lookup-table-cannot-share">A lookup table cannot share</h3> <p>A lookup table has nothing to share between its entries. Knowing the answer for \((3, 7)\) says nothing about \((3, 8)\), so every pair needs some capacity of its own, and the total weight norm grows with the number of pairs stored. The clock behaves in the opposite way. Its size is fixed by the five frequencies and the circuit that combines them, and <em>every</em> one of the 12,769 pairs reuses the same machinery. Doubling the number of training pairs leaves the cost of the clock unchanged.</p> <p>At equal training loss, the clock is therefore the lower-norm solution. This argument is a heuristic. <a href="https://arxiv.org/abs/2309.02390" rel="external nofollow noopener" target="_blank">Varma et al. (2023)</a> make it precise through the notion of <em>circuit efficiency</em>, the logit a circuit produces per unit of parameter norm. In their account the generalizing circuit is the more efficient one, and the memorizing circuit becomes less efficient as the training set grows, which predicts a critical dataset size below which memorization remains the cheaper option.</p> <p>Why, then, does memorization come first? A common explanation is that it is easier to <em>find</em>. Each training pair’s gradient directly raises that pair’s own answer, so a table assembles itself one entry at a time from the first step, whereas the clock helps no pair until the embedding, attention, MLP and unembedding all agree on the same frequencies. Training reaches the quick solution first and pays for it later.</p> <h3 id="decoupled-weight-decay">Decoupled weight decay</h3> <p>AdamW applies weight decay as a step separate from the gradient update (<a href="https://arxiv.org/abs/1711.05101" rel="external nofollow noopener" target="_blank">Loshchilov &amp; Hutter, 2017</a>):</p> \[\begin{aligned} \theta \;\leftarrow\; \theta &amp;- \eta\,\underbrace{\widehat{m}_t / (\sqrt{\widehat{v}_t} + \epsilon)}_{\text{Adam step}} \\ &amp;- \eta\lambda\,\theta . \end{aligned}\] <p>Here \(\theta\) is any weight, \(\eta = 10^{-3}\) the learning rate, \(\lambda = 1\) the weight decay, and \(\widehat m_t, \widehat v_t\) Adam’s running gradient moments. The final term multiplies every weight by \((1 - \eta\lambda) = 0.999\) at every step. Without any opposing gradient, 1,000 steps would shrink every weight to \(0.999^{1000} \approx 0.37\) of its original size.</p> <p>Once training loss is near zero, the gradient pushes back only as hard as necessary to keep the training answers correct, and any weight that is not needed for that purpose decays away. The combined dynamics therefore drift toward the lowest-norm way of fitting the training set, which by the argument above is the clock. The drift is slow. The clock has to grow while the table shrinks, and training loss must stay near zero throughout.</p> <p><a href="https://arxiv.org/abs/2210.01117" rel="external nofollow noopener" target="_blank">Liu, Michaud &amp; Tegmark (2022)</a> offer a back-of-the-envelope estimate of how slow. If the weights start at norm \(w_0\) and generalization requires them to sit in a band around a smaller norm \(w_c\), shrinking at rate \(\gamma\) takes approximately</p> \[t \approx \frac{\ln(w_0 / w_c)}{\gamma}.\] <p>With AdamW the per-step rate is \(\gamma = \eta\lambda = 10^{-3}\), so each factor of \(e\) of shrinkage costs about 1,000 steps. A switch lasting several thousand steps is consistent with a norm that must fall by a few factors of \(e\). It is an order-of-magnitude estimate, not a precise prediction.</p> <h3 id="three-phases-of-training">Three phases of training</h3> <p>Nanda et al. divide training into three phases, and each boundary coincides with an inflection point in the norm of the weights.</p> <ul> <li>Memorization (steps 0 to 1.4k). Training loss falls to near zero while test loss stays high, and no clock is yet visible.</li> <li>Circuit formation (1.4k to 9.4k). Training and test loss both remain flat, so from the outside nothing appears to happen. Internally, the clock is being built and the table taken apart: restricted loss (defined in the next section) starts to fall, excluded loss rises, and the sum of squared weights declines smoothly under weight decay.</li> <li>Cleanup (9.4k to 14k). The remaining memorization weights are pruned. The sum of squared weights drops sharply, the Fourier spectra of the embedding and of the readout weights become sparse, and test loss “suddenly drops.” In the paper’s words, the sudden transition to perfect test accuracy “occurs during cleanup, after the generalizing mechanism is learned.”</li> </ul> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/three-phases.png" alt="Grokking's three phases (not to scale): memorization from step 0 to 1.4k while a lookup table grows, circuit formation from 1.4k to 9.4k while the clock grows and the schematic weight norm falls slowly, and cleanup from 9.4k to 14k when the table is pruned, the norm drops sharply and validation accuracy jumps" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>Training divides into three stretches. First, the network memorizes the training pairs. Next, while every visible loss curve stays flat, it builds the clock and weight decay begins to shrink the weights. Finally, the leftover memorization is pruned, the weights shrink sharply, and validation accuracy jumps. The curve sketches the trend reported by Nanda et al. (2023) and is not drawn to scale.</em></p> <h3 id="what-happens-without-weight-decay">What happens without weight decay</h3> <p>If weight decay drives the switch, removing it should stall the switch, and the published experiments show exactly that. Nanda et al. report that their “networks do not grok on the modular arithmetic task without weight decay or some other form of regularization,” and that “smaller amounts of weight decay causes the network to take significantly longer to grok.” Power et al. found that weight decay had the largest effect on data efficiency among the interventions they tested; compared with most of the alternatives, it more than halved the training data needed to generalize.</p> <p>One caveat applies, and it returns in the final section. These results show that weight decay <em>drives</em> grokking in this setting; they do not establish that nothing else could.</p> <h2 id="progress-that-accuracy-does-not-show">Progress that accuracy does not show</h2> <p>During circuit formation, training and test loss stay flat for roughly 8,000 steps, so neither can reveal the clock as it forms. A different instrument is needed. Nanda et al. built measures that target the mechanism directly, using the Fourier picture developed above.</p> <h3 id="restricted-and-excluded-loss">Restricted and excluded loss</h3> <p>Fix an answer \(c\) and treat its logit as a function of the input pair, \(L_c(a, b)\): a vector with 12,769 entries, one per pair. The Fourier basis extends naturally to two variables, so this vector can be decomposed into waves in \(a\) and \(b\) and split into three parts:</p> \[\begin{aligned} L_c(a,b) \;=\; &amp;\underbrace{\bar L_c}_{\text{constant}} \\ &amp;+ \underbrace{L_c^{\text{key}}(a,b)}_{\text{waves } \cos\omega_k(a+b),\ \sin\omega_k(a+b),\ k \in K} \\ &amp;+ \underbrace{L_c^{\text{rest}}(a,b)}_{\text{everything else}} . \end{aligned}\] <p>The middle term is precisely the clock’s contribution from the circuit described earlier: for fixed \(c\), \(\cos(\omega_k(a+b-c))\) is a combination of \(\cos \omega_k(a+b)\) and \(\sin \omega_k(a+b)\). Two losses follow.</p> <ul> <li> <strong>Restricted loss</strong> is the cross-entropy of \(\bar L_c + L_c^{\text{key}}\), that is, the logits with everything except the clock removed. It is low only if the clock <em>by itself</em> answers correctly. (The paper describes keeping the constant and the corresponding 2D Fourier terms for the five key frequencies; the reference implementation keeps the \(a+b\) waves and evaluates this loss over all pairs.)</li> <li> <strong>Excluded loss</strong> is the cross-entropy of \(L_c - L_c^{\text{key}}\) on the <em>training</em> pairs, that is, the logits with the clock removed. It rises once the network’s training performance depends on the clock rather than on the table.</li> </ul> <p>Both measures are projections. The clock directions span a small subspace of logit space, two directions per key frequency for each answer. Restricted loss examines only the projection onto that subspace (together with the constant), and excluded loss only the projection onto its orthogonal complement.</p> <p><img src="/neeleshgupta.github.io/assets/blog/grokking-fourier-math/restricted-excluded.png" alt="The logits split by a 2D DFT into a constant, the key-frequency waves (the clock) and everything else (memorization and noise); restricted loss keeps the constant plus the clock, excluded loss keeps the constant plus everything else on training pairs; an inset shows this as projection onto a key subspace" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>The network’s output scores are split into three parts: a constant, the part produced by the clock, and everything else, which is mostly memorization. Restricted loss keeps only the clock and asks whether it can solve the task on its own. Excluded loss removes the clock and asks whether the network can still fit its training data without it. The small sketch shows the same idea as projecting an arrow onto a flat plane.</em></p> <p>The shapes of these curves are frequently misremembered, so it is worth stating precisely what Nanda et al. report. Restricted loss “begins declining before test loss declines”: it starts falling during circuit formation and has an inflection point when grokking begins. Excluded loss does not spike at cleanup. It <em>rises</em> throughout circuit formation, as the table that could compensate for the removed clock is dismantled, and then plateaus during cleanup. Over the same period the weight norm falls smoothly. Each of these measures registers progress toward generalization thousands of steps before test accuracy moves.</p> <h3 id="why-accuracy-misses-it">Why accuracy misses it</h3> <p>Accuracy is an argmax. A pair scores 1 if the correct logit exceeds all 112 others and 0 otherwise, and that threshold is what turns smooth change into a cliff.</p> <p>Consider a validation pair during circuit formation. Its logits consist of the clock’s signal \(s\) on the correct answer plus whatever the memorization weights produce, and on a pair the table never stored, that second component behaves roughly like noise \(\varepsilon_c\) spread across all 113 answers. The pair is answered correctly when</p> \[s + \varepsilon_{c^\star} \;&gt;\; \max_{c \ne c^\star} \varepsilon_c .\] <p>With 112 competitors, the largest noise term sits well above a typical one: for 112 independent Gaussian noise terms of scale \(\sigma\), the largest is typically about \(2.5\sigma\). Validation accuracy therefore stays near chance while \(s\) is small compared with \(2.5\sigma\), and then climbs over a short stretch. At the same time, cleanup is shrinking \(\sigma\). A growing signal and a shrinking noise floor, each changing smoothly, cross a threshold together and appear as a single sharp jump.</p> <p><a href="https://arxiv.org/abs/2304.15004" rel="external nofollow noopener" target="_blank">Schaeffer, Miranda &amp; Koyejo (2023)</a> made the same point about “emergent abilities” in large language models: “nonlinear or discontinuous metrics produce apparent emergent abilities, whereas linear or continuous metrics produce smooth, continuous, predictable changes in model performance.” Grokking is a harder case still. Even the continuous metric, validation loss, stays flat through circuit formation, because memorization noise dominates the logits of unseen pairs, so replacing accuracy with loss helps relatively little. What is needed is an instrument that isolates the mechanism, such as restricted loss, or an inexpensive proxy for it, such as the weight norm or the sparsity of the spectrum.</p> <h3 id="a-trap-for-early-stopping">A trap for early stopping</h3> <p>A standard early-stopping rule monitors validation loss and halts training when it has not improved for a fixed patience window. Applied to the curves reported by Nanda et al., the rule behaves badly. Validation loss stays high through memorization and flat through circuit formation, from roughly step 1,400 to step 9,400, so any patience shorter than about 8,000 steps ends the run before cleanup begins. The result is a model that has memorized its training set, while the run that was a few thousand steps from generalizing is discarded, and the validation curve gives no indication that training stopped too early.</p> <h2 id="signals-worth-monitoring-in-practice">Signals worth monitoring in practice</h2> <p>Real tasks do not come with a known algorithm, so restricted loss cannot be computed for an arbitrary model. The mechanism nonetheless suggests three inexpensive signals that are worth logging alongside accuracy.</p> <ol> <li>Total weight norm. It is essentially free to compute. A norm that keeps falling while training loss is flat indicates that the optimizer is still reorganizing the solution. In the grokking experiments it begins to fall as soon as circuit formation starts, thousands of steps before test accuracy moves.</li> <li>Sparsity of the representations. In modular addition the Fourier spectrum of the embedding collapses from noise onto a few frequencies, and its Gini coefficient rises sharply at cleanup. For a real task the appropriate basis is unknown. Spectral or compressibility measures of weights and activations are the natural analogue, although they remain a plausible proxy rather than an established one.</li> <li>A continuous held-out metric, interpreted with care. Held-out loss, or the margin of the correct logit, should be logged alongside accuracy. As the previous section showed, such a metric is necessary but not sufficient, since memorization noise can hide progress even in the loss.</li> </ol> <p>One practical rule follows: <strong>when weight decay is active and training loss has plateaued near zero, a flat validation curve is not by itself a reason to stop.</strong> A fixed training budget, or a patience window sized to the possible length of such plateaus, is the safer choice.</p> <p>The same questions are now being studied at scale. <a href="https://arxiv.org/abs/2506.21551" rel="external nofollow noopener" target="_blank">Li, Fan &amp; Zhou (2025)</a> report grokking-like memorization-to-generalization transitions during one-epoch pretraining of mixture-of-experts LLMs, and propose metrics that track generalization without a test set. Grokking-like long plateaus followed by abrupt gains have also been reported when LLMs are trained with reinforcement learning (<a href="https://arxiv.org/abs/2509.21016" rel="external nofollow noopener" target="_blank">Sun et al., 2025</a>; <a href="https://arxiv.org/abs/2602.14872" rel="external nofollow noopener" target="_blank">Huang et al., 2026</a> give a theoretical account for RL with verifiable rewards). Whether these runs share a mechanism with the clock-versus-table story remains an open question that the modular-addition setting cannot settle on its own.</p> <h2 id="beyond-modular-addition">Beyond modular addition</h2> <h3 id="omnigrok-grokking-on-ordinary-datasets">Omnigrok: grokking on ordinary datasets</h3> <p><a href="https://arxiv.org/abs/2210.01117" rel="external nofollow noopener" target="_blank">Liu, Michaud &amp; Tegmark (2022)</a> recast grokking in terms of weight norm. Plotted against weight norm, training loss traces an “L”, low for any norm above some threshold, while test loss traces a “U”, lowest within a <em>Goldilocks zone</em>, a shell of intermediate norm. When training starts far outside that shell, for example with an initialization scaled up by a factor \(\alpha &gt; 1\), the network fits the training set at large norm but generalizes only once its norm comes down into the zone. With weight decay providing the pull, that takes the \(\ln(w_0/w_c)/\gamma\) steps estimated earlier. Using large initializations and small training sets, the authors induce grokking on MNIST, on IMDb sentiment classification (with an LSTM) and on QM9 molecules (with a graph network). In their account, grokking is especially dramatic on algorithmic tasks because those tasks depend so heavily on representation learning.</p> <h3 id="clock-and-pizza-more-than-one-circuit">Clock and Pizza: more than one circuit</h3> <table> <tbody> <tr> <td> <a href="https://arxiv.org/abs/2306.17844" rel="external nofollow noopener" target="_blank">Zhong et al. (2023)</a> found that modular addition admits more than one Fourier-based solution. Their <em>Pizza</em> algorithm also places numbers on circles but skips the multiplication in the rotation step, producing logits proportional to $$</td> <td>\cos(\omega_k(a-b)/2)</td> <td>\cdot \cos(\omega_k(a+b-c))$$, which requires only an absolute value. Which algorithm a network learns depends on its architecture. The authors interpolate between learned and constant attention using an “attention rate”: the Clock algorithm dominates above a phase-change rate and Pizza below it, and deeper networks more often learn non-circular variants. The statement that “the network learns a clock” therefore holds for the architecture studied by Nanda et al. What carries over between the two algorithms is the shared ingredient: circles, and waves that interfere constructively at the right answer.</td> </tr> </tbody> </table> <h3 id="grokking-without-weight-decay">Grokking without weight decay</h3> <p><a href="https://arxiv.org/abs/2501.04697" rel="external nofollow noopener" target="_blank">Prieto et al. (2025)</a> ask why networks trained without regularization often <em>fail</em> to grok, and identify a numerical cause. After overfitting, the cheapest way to lower the loss further is to scale all the logits up, a process they call <em>naive loss minimization</em>. The weights grow along their own direction until floating-point arithmetic absorbs the smaller terms of the softmax, at which point loss and gradient round to zero and learning stops: <em>Softmax Collapse</em>. They propose two remedies. <em>StableMax</em> replaces the softmax, using \(s(x) = x + 1\) for \(x \ge 0\) and \(1/(1 - x)\) for \(x &lt; 0\) in place of \(e^x\), while \(\perp\)Grad removes the component of the gradient parallel to the weights. StableMax lets models grok with no regularization at all, and the modified gradient speeds up generalization by preventing naive loss minimization altogether. This refines the weight-norm account above: the norm still matters, and weight decay is one of several ways to keep it from growing without bound.</p> <h2 id="further-reading">Further reading</h2> <p><strong>Core</strong></p> <ul> <li> <a href="https://arxiv.org/abs/2201.02177" rel="external nofollow noopener" target="_blank">Power et al., 2022, “Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets”</a>: the paper that named the phenomenon, with the original curves and the weight-decay results.</li> <li> <a href="https://arxiv.org/abs/2301.05217" rel="external nofollow noopener" target="_blank">Nanda et al., 2023, “Progress measures for grokking via mechanistic interpretability”</a> (ICLR 2023): the clock algorithm, the key frequencies, the three phases, and restricted and excluded loss. The main source for this article.</li> <li> <a href="https://arxiv.org/abs/2304.15004" rel="external nofollow noopener" target="_blank">Schaeffer, Miranda &amp; Koyejo, 2023, “Are Emergent Abilities of Large Language Models a Mirage?”</a> (NeurIPS 2023): how thresholded metrics can create the appearance of sudden jumps.</li> <li> <a href="https://arxiv.org/abs/2210.01117" rel="external nofollow noopener" target="_blank">Liu, Michaud &amp; Tegmark, 2022, “Omnigrok: Grokking Beyond Algorithmic Data”</a> (ICLR 2023): the LU mechanism and grokking on MNIST, IMDb and QM9.</li> <li> <a href="https://arxiv.org/abs/2306.17844" rel="external nofollow noopener" target="_blank">Zhong, Liu, Tegmark &amp; Andreas, 2023, “The Clock and the Pizza”</a> (NeurIPS 2023): two different algorithms for the same task, and what decides between them.</li> <li> <a href="https://arxiv.org/abs/2501.04697" rel="external nofollow noopener" target="_blank">Prieto, Barsbey, Mediano &amp; Birdal, 2025, “Grokking at the Edge of Numerical Stability”</a> (ICLR 2025): Softmax Collapse, StableMax and grokking without regularization.</li> </ul> <p><strong>Background and recent work</strong></p> <ul> <li> <a href="https://arxiv.org/abs/2309.02390" rel="external nofollow noopener" target="_blank">Varma et al., 2023, “Explaining grokking through circuit efficiency”</a>: the formal version of the weight-norm argument, including ungrokking and semi-grokking.</li> <li> <a href="https://arxiv.org/abs/2310.06110" rel="external nofollow noopener" target="_blank">Kumar, Bordelon, Gershman &amp; Pehlevan, 2023, “Grokking as the Transition from Lazy to Rich Training Dynamics”</a>: grokking as a switch from kernel-like to feature-learning dynamics.</li> <li> <a href="https://arxiv.org/abs/2301.02679" rel="external nofollow noopener" target="_blank">Gromov, 2023, “Grokking modular arithmetic”</a>: an analytic solution for a two-layer MLP on the same task.</li> <li> <a href="https://arxiv.org/abs/2205.10343" rel="external nofollow noopener" target="_blank">Liu et al., 2022, “Towards Understanding Grokking: An Effective Theory of Representation Learning”</a> (NeurIPS 2022): the representation-learning view that preceded Omnigrok.</li> <li> <a href="https://arxiv.org/abs/1711.05101" rel="external nofollow noopener" target="_blank">Loshchilov &amp; Hutter, 2017, “Decoupled Weight Decay Regularization”</a> (ICLR 2019): AdamW, whose decoupled decay term drives the weight-norm argument.</li> <li> <a href="https://arxiv.org/abs/2506.21551" rel="external nofollow noopener" target="_blank">Li, Fan &amp; Zhou, 2025, “Grokking in LLM Pretraining? Monitor Memorization-to-Generalization without Test”</a> (ICLR 2026): grokking-like transitions in LLM pretraining, and test-free monitoring.</li> <li> <a href="https://arxiv.org/abs/2610.22593" rel="external nofollow noopener" target="_blank">Kumar &amp; Sankaranarayanan, 2026, “Flat Loss, Evolving Features: Grokking in Modular Addition”</a>: held-out accuracy rising while the training loss stays relatively flat, with proofs for one-hidden-layer networks.</li> <li> <a href="https://arxiv.org/abs/2611.19477" rel="external nofollow noopener" target="_blank">Sager et al., 2026, “Grokking Can Be Steered: Selecting Desirable Solutions By Choice Of Learning Rule”</a>: different learning rules recover the same Fourier algorithm, with different circuit sizes.</li> </ul> </div> </article> </div> </div> </div> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/neeleshgupta.github.io/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/neeleshgupta.github.io/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/neeleshgupta.github.io/assets/al_math/js/mathjax-setup.js"></script> <script src="/neeleshgupta.github.io/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/neeleshgupta.github.io/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/neeleshgupta.github.io/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/neeleshgupta.github.io/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/neeleshgupta.github.io/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/neeleshgupta.github.io/assets/al_img_tools/js/zoom.js"></script> <script defer src="/neeleshgupta.github.io/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/neeleshgupta.github.io/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/neeleshgupta.github.io/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "About",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/neeleshgupta.github.io/";
+    },
+  },{id: "nav-blog",
+          title: "Blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/blog/";
+          },
+        },{id: "nav-publications",
+          title: "Publications",
+          description: "publications in reverse chronological order. see also Google Scholar.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/publications/";
+          },
+        },{id: "nav-projects",
+          title: "Projects",
+          description: "research and engineering work, from cryo-ET segmentation to power-grid learning.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/projects/";
+          },
+        },{id: "nav-repositories",
+          title: "Repositories",
+          description: "selected code from my GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the PDF version with the icon on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/cv/";
+          },
+        },{id: "post-why-neural-networks-only-seem-to-snap-from-memorization-to-understanding-the-fourier-math-of-grokking",
+        
+          title: "Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier...",
+        
+        description: "How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/grokking-fourier-math/";
+          
+        },
+      },{id: "post-why-millions-of-fuzzy-ellipsoids-beat-neural-ray-marching-the-linear-algebra-and-gpu-systems-of-3d-gaussian-splatting",
+        
+          title: "Why millions of fuzzy ellipsoids beat neural ray-marching: the linear algebra and GPU...",
+        
+        description: "How 3D Gaussian Splatting replaces NeRF's ray-marching with explicit ellipsoids: a covariance that stays valid under gradient descent, the EWA projection and where it breaks, differentiable alpha blending, adaptive density control and the GPU tile rasteriser, checked with small runnable experiments.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/3d-gaussian-splatting-explained/";
+          
+        },
+      },{id: "post-zero-loss-zero-learning-how-jepa-world-models-collapse-and-how-geometry-prevents-it",
+        
+          title: "Zero Loss, Zero Learning: How JEPA World Models Collapse, and How Geometry Prevents...",
+        
+        description: "Why pixel world models predict a blurred average future, why latent prediction (JEPA) can collapse to a constant, and how VICReg's variance and covariance terms prevent it while an EMA target alone did not in a small toy world, with runnable code and a latent CEM planner.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/jepa-representation-collapse/";
+          
+        },
+      },{id: "post-why-neural-networks-break-conservation-of-energy-hamiltonian-networks-and-symplectic-integrators-build-it-in-twice",
+        
+          title: "Why Neural Networks Break Conservation of Energy: Hamiltonian Networks and Symplectic Integrators Build...",
+        
+        description: "Why a pendulum model with a near-perfect training fit still gains energy in long rollouts, and how Hamiltonian neural networks and symplectic integrators build conservation in twice, from phase space to a Port-Hamiltonian network with friction.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/hamiltonian-networks-symplectic-integrators/";
+          
+        },
+      },{id: "post-how-llms-pack-10-000-concepts-into-512-dimensions-the-geometry-of-superposition-and-sparse-autoencoders",
+        
+          title: "How LLMs Pack 10,000 Concepts Into 512 Dimensions: The Geometry of Superposition and...",
+        
+        description: "How a toy network fits five features into two dimensions, why a ReLU makes negative interference free, and how sparse autoencoders undo superposition, including the systematic shrinkage an L1 penalty adds and how TopK avoids it, with runnable code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/superposition-sparse-autoencoders/";
+          
+        },
+      },{id: "post-why-standard-mlps-blur-out-sharp-details-how-fourier-features-trade-blur-for-false-detail",
+        
+          title: "Why Standard MLPs Blur Out Sharp Details: How Fourier Features Trade Blur for...",
+        
+        description: "Why coordinate MLPs learn coarse structure long before sharp edges, how the neural tangent kernel explains it, and how the sigma of random Fourier features trades blur for false detail, from image fitting to multi-scale PINNs.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/mlps-blur-sharp-details/";
+          
+        },
+      },{id: "post-the-sensor-that-doesn-39-t-exist-how-a-digital-twin-estimates-wear-its-sensors-can-39-t-measure",
+        
+          title: "The Sensor That Doesn't Exist: How a Digital Twin Estimates Wear Its Sensors...",
+        
+        description: "How a digital twin of a heated metal rod estimates wear that its three temperature sensors cannot measure, and what neural operators add, with fair speed tests against classical solvers.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/digital-twin-wear-estimation/";
+          
+        },
+      },{id: "post-when-gaussian-noise-breaks-rotations-spheres-and-molecules-diffusion-on-curved-spaces",
+        
+          title: "When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces",
+        
+        description: "Why plain Gaussian noise breaks data on spheres and rotations, why projecting it back works for tiny steps but not one big jump, and how to diffuse on curved spaces instead.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/";
+          
+        },
+      },{id: "post-when-thinking-longer-beats-training-bigger-the-economics-of-test-time-compute",
+        
+          title: "When Thinking Longer Beats Training Bigger: The Economics of Test-Time Compute",
+        
+        description: "When a small model with many tries beats a bigger model with one, told through how many tries it needs, how many it can afford, and whether anything can spot the right answer.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/test-time-compute-economics/";
+          
+        },
+      },{id: "post-if-training-ai-on-ai-generated-data-causes-model-collapse-why-is-every-frontier-lab-doing-it",
+        
+          title: "If Training AI on AI-Generated Data Causes Model Collapse, Why Is Every Frontier...",
+        
+        description: "Why training a model on its own output collapses, why a verifier alone still collapses onto correct but identical answers, and what keeping old data changes, shown with bell curves, short derivations and a simulation that gives new results on every run.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/model-collapse-synthetic-data/";
+          
+        },
+      },{id: "post-why-adding-more-gpus-can-make-training-slower-the-communication-roofline-of-3d-parallelism",
+        
+          title: "Why Adding More GPUs Can Make Training Slower: The Communication Roofline of 3D...",
+        
+        description: "Why stretching tensor parallelism across two 8-GPU H100 nodes buys almost nothing while data or pipeline parallelism nearly doubles throughput, worked out with an alpha-beta cost model, ring collectives, a communication roofline, a pipeline-bubble simulator and a step-time model.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/communication-roofline-3d-parallelism/";
+          
+        },
+      },{id: "post-why-forcing-an-llm-to-output-valid-json-can-secretly-make-it-dumber",
+        
+          title: "Why Forcing an LLM to Output Valid JSON Can Secretly Make It Dumber...",
+        
+        description: "Why constrained decoding guarantees valid JSON but can cost reasoning accuracy, traced through a 30-line logit mask, the geometry of renormalisation, field order on a real model and the local-vs-global gap, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/strict-json-dumber/";
+          
+        },
+      },{id: "post-a-1m-token-context-window-isn-39-t-1m-tokens-of-memory-the-ln-n-tax-of-softmax-attention",
+        
+          title: "A 1M-token context window isn't 1M tokens of memory: the ln N tax...",
+        
+        description: "Why softmax attention needs ln N more logit margin to keep its focus on the one relevant token, why needle-in-a-haystack tests hide the cost, and what log-N scaling can and can't fix.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/softmax-attention-dilution/";
+          
+        },
+      },{id: "post-straight-lines-are-a-choice-how-decoders-bend-latent-space-and-how-flow-matching-straightens-it",
+        
+          title: "Straight lines are a choice: how decoders bend latent space, and how flow...",
+        
+        description: "Why equal steps in a latent space aren't equal steps in the data, how the decoder's own pull-back metric and a rubber-band geodesic fix that until a hole or a blurry decoder offers a shortcut, and how flow matching trains the straight line instead, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/straight-lines-are-a-choice/";
+          
+        },
+      },{id: "post-the-high-dimensional-soap-bubble-why-straight-lines-break-inside-latent-space",
+        
+          title: "The high-dimensional soap bubble: why straight lines break inside latent space",
+        
+        description: "Why high-dimensional Gaussian samples live on a thin shell, why a straight line between two of them cuts through the empty core and even climbs in likelihood, and why a small VAE barely notices while Stable Diffusion turns the midpoint into static, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/high-dimensional-soap-bubble/";
+          
+        },
+      },{id: "post-averaging-pixels-makes-a-ghost-averaging-latents-makes-a-hybrid-until-it-doesn-39-t",
+        
+          title: "Averaging pixels makes a ghost. Averaging latents makes a hybrid, until it doesn't....",
+        
+        description: "Why averaging pixels leaves the data, why an autoencoder's latent space has holes, and how a VAE's noise balls and KL term fill them, with the ELBO derived and every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/ghosts-and-hybrids/";
+          
+        },
+      },{id: "post-what-is-latent-space-everyone-talks-about-it-no-one-really-explains-it",
+        
+          title: "What is Latent Space? Everyone talks about it, no one really explains it...",
+        
+        description: "What a latent space actually is: a learned coordinate chart on the data manifold, worked through with intrinsic dimension, PCA, autoencoders and why a circle has to tear.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/what-is-latent-space/";
+          
+        },
+      },{id: "post-why-does-an-llm-take-so-long-to-say-the-first-word-then-answer-almost-instantly",
+        
+          title: "Why Does an LLM Take So Long to Say the First Word, Then...",
+        
+        description: "Why an LLM pauses before its first word and then streams the rest, worked through with FLOP counts, the roofline model and a 70B-on-H100 estimate.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/llm-first-word-latency/";
+          
+        },
+      },{id: "post-why-the-correct-setting-makes-worse-images-the-strange-math-of-classifier-free-guidance",
+        
+          title: "Why the “Correct” Setting Makes Worse Images: The Strange Math of Classifier-Free Guidance...",
+        
+        description: "Why the mathematically correct guidance setting often makes worse images, why classifier-free guidance misses the distribution it seems to target, and where exact toy models show it helping and hurting.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/strange-math-of-cfg/";
+          
+        },
+      },{id: "post-decoders-cost-more-than-encoders-so-why-is-almost-every-llm-a-decoder",
+        
+          title: "Decoders Cost More Than Encoders. So Why Is Almost Every LLM a Decoder?...",
+        
+        description: "Why a decoder pays far more per generated token than an encoder pays per input token, and why the industry builds decoder-only models anyway, through roofline math, KV-cache arithmetic and runnable code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/decoder-vs-encoder-cost/";
+          
+        },
+      },{id: "post-why-batch-norm-struggles-inside-transformers",
+        
+          title: "Why Batch Norm struggles inside transformers!",
+        
+        description: "Why CNNs normalize over the batch and transformers normalize each token, explained through geometry, the math of one shared formula, and runnable PyTorch code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/batch-norm-transformers/";
+          
+        },
+      },{id: "post-if-weight-quantization-degrades-reasoning-why-is-it-the-industry-standard-for-llm-scaling",
+        
+          title: "If Weight Quantization Degrades Reasoning, Why Is It the Industry Standard for LLM...",
+        
+        description: "Why 4-bit weights hurt reasoning, why the industry quantizes anyway, and how PTQ, QAT and mixed-precision QAT fit together, with NumPy code you can run in Google Colab.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/weight-quantization-reasoning/";
+          
+        },
+      },{id: "news-our-paper-on-gnss-jamming-detection-with-deep-learning-was-presented-at-ieee-gcwcn-2025-https-ieeexplore-ieee-org-document-11448371",
+          title: 'Our paper on GNSS jamming detection with deep learning was presented at [IEEE...',
+          description: "",
+          section: "News",},{id: "news-graduated-with-a-b-tech-in-electrical-engineering-from-nit-kurukshetra-mortar-board",
+          title: 'Graduated with a B.Tech in Electrical Engineering from NIT Kurukshetra. <img class="emoji" title=":mortar_board:" alt=":mortar_board:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f393.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "news-joined-sapientpriors-as-a-machine-learning-researcher-working-on-continual-learning-agents",
+          title: 'Joined SapientPriors as a Machine Learning Researcher, working on continual learning agents.',
+          description: "",
+          section: "News",},{id: "news-topofuse-https-arxiv-org-abs-2609-29717-topology-aware-tri-planar-fusion-for-3d-cryo-et-segmentation-is-accepted-at-eccv-2026-tada",
+          title: '[TopoFuse](https://arxiv.org/abs/2609.29717), topology-aware tri-planar fusion for 3D cryo-ET segmentation, is accepted at **ECCV 2026**....',
+          description: "",
+          section: "News",},{id: "news-blog-if-weight-quantization-degrades-reasoning-why-is-it-the-industry-standard-for-llm-scaling-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-weight-quantization-reasoning",
+          title: 'BLOG: [If Weight Quantization Degrades Reasoning, Why Is It the Industry Standard for...',
+          description: "",
+          section: "News",},{id: "news-blog-why-batch-norm-struggles-inside-transformers-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-batch-norm-transformers",
+          title: 'BLOG: [Why Batch Norm struggles inside transformers!](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/batch-norm-transformers/)',
+          description: "",
+          section: "News",},{id: "news-blog-decoders-cost-more-than-encoders-so-why-is-almost-every-llm-a-decoder-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-decoder-vs-encoder-cost",
+          title: 'BLOG: [Decoders Cost More Than Encoders. So Why Is Almost Every LLM a...',
+          description: "",
+          section: "News",},{id: "news-blog-why-the-correct-setting-makes-worse-images-the-strange-math-of-classifier-free-guidance-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-strange-math-of-cfg",
+          title: 'BLOG: [Why the “Correct” Setting Makes Worse Images: The Strange Math of Classifier-Free...',
+          description: "",
+          section: "News",},{id: "news-blog-why-does-an-llm-take-so-long-to-say-the-first-word-then-answer-almost-instantly-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-llm-first-word-latency",
+          title: 'BLOG: [Why Does an LLM Take So Long to Say the First Word,...',
+          description: "",
+          section: "News",},{id: "news-blog-what-is-latent-space-everyone-talks-about-it-no-one-really-explains-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-what-is-latent-space",
+          title: 'BLOG: [What is Latent Space? Everyone talks about it, no one really explains...',
+          description: "",
+          section: "News",},{id: "news-blog-averaging-pixels-makes-a-ghost-averaging-latents-makes-a-hybrid-until-it-doesn-39-t-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-ghosts-and-hybrids",
+          title: 'BLOG: [Averaging pixels makes a ghost. Averaging latents makes a hybrid, until it...',
+          description: "",
+          section: "News",},{id: "news-blog-the-high-dimensional-soap-bubble-why-straight-lines-break-inside-latent-space-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-high-dimensional-soap-bubble",
+          title: 'BLOG: [The high-dimensional soap bubble: why straight lines break inside latent space](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/high-dimensional-soap-bubble/)',
+          description: "",
+          section: "News",},{id: "news-blog-straight-lines-are-a-choice-how-decoders-bend-latent-space-and-how-flow-matching-straightens-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-straight-lines-are-a-choice",
+          title: 'BLOG: [Straight lines are a choice: how decoders bend latent space, and how...',
+          description: "",
+          section: "News",},{id: "news-blog-why-adding-more-gpus-can-make-training-slower-the-communication-roofline-of-3d-parallelism-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-communication-roofline-3d-parallelism",
+          title: 'BLOG: [Why Adding More GPUs Can Make Training Slower: The Communication Roofline of...',
+          description: "",
+          section: "News",},{id: "news-blog-a-1m-token-context-window-isn-39-t-1m-tokens-of-memory-the-ln-n-tax-of-softmax-attention-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-softmax-attention-dilution",
+          title: 'BLOG: [A 1M-token context window isn&#39;t 1M tokens of memory: the ln N...',
+          description: "",
+          section: "News",},{id: "news-blog-why-forcing-an-llm-to-output-valid-json-can-secretly-make-it-dumber-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-strict-json-dumber",
+          title: 'BLOG: [Why Forcing an LLM to Output Valid JSON Can Secretly Make It...',
+          description: "",
+          section: "News",},{id: "news-blog-if-training-ai-on-ai-generated-data-causes-model-collapse-why-is-every-frontier-lab-doing-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-model-collapse-synthetic-data",
+          title: 'BLOG: [If Training AI on AI-Generated Data Causes Model Collapse, Why Is Every...',
+          description: "",
+          section: "News",},{id: "news-blog-when-thinking-longer-beats-training-bigger-the-economics-of-test-time-compute-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-test-time-compute-economics",
+          title: 'BLOG: [When Thinking Longer Beats Training Bigger: The Economics of Test-Time Compute](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/test-time-compute-economics/)',
+          description: "",
+          section: "News",},{id: "news-blog-when-gaussian-noise-breaks-rotations-spheres-and-molecules-diffusion-on-curved-spaces-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-diffusion-on-curved-spaces",
+          title: 'BLOG: [When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/)...',
+          description: "",
+          section: "News",},{id: "news-blog-the-sensor-that-doesn-39-t-exist-how-a-digital-twin-estimates-wear-its-sensors-can-39-t-measure-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-digital-twin-wear-estimation",
+          title: 'BLOG: [The Sensor That Doesn&#39;t Exist: How a Digital Twin Estimates Wear Its...',
+          description: "",
+          section: "News",},{id: "news-blog-why-standard-mlps-blur-out-sharp-details-how-fourier-features-trade-blur-for-false-detail-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-mlps-blur-sharp-details",
+          title: 'BLOG: [Why Standard MLPs Blur Out Sharp Details: How Fourier Features Trade Blur...',
+          description: "",
+          section: "News",},{id: "news-blog-how-llms-pack-10-000-concepts-into-512-dimensions-the-geometry-of-superposition-and-sparse-autoencoders-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-superposition-sparse-autoencoders",
+          title: 'BLOG: [How LLMs Pack 10,000 Concepts Into 512 Dimensions: The Geometry of Superposition...',
+          description: "",
+          section: "News",},{id: "news-blog-why-neural-networks-break-conservation-of-energy-hamiltonian-networks-and-symplectic-integrators-build-it-in-twice-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-hamiltonian-networks-symplectic-integrators",
+          title: 'BLOG: [Why Neural Networks Break Conservation of Energy: Hamiltonian Networks and Symplectic Integrators...',
+          description: "",
+          section: "News",},{id: "news-blog-why-millions-of-fuzzy-ellipsoids-beat-neural-ray-marching-the-linear-algebra-and-gpu-systems-of-3d-gaussian-splatting-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-3d-gaussian-splatting-explained",
+          title: 'BLOG: [Why millions of fuzzy ellipsoids beat neural ray-marching: the linear algebra and...',
+          description: "",
+          section: "News",},{id: "news-latest-blog-why-neural-networks-only-seem-to-snap-from-memorization-to-understanding-the-fourier-math-of-grokking-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-grokking-fourier-math",
+          title: 'LATEST BLOG: [Why Neural Networks Only Seem to Snap From Memorization to Understanding:...',
+          description: "",
+          section: "News",},{id: "news-latest-blog-zero-loss-zero-learning-how-jepa-world-models-collapse-and-how-geometry-prevents-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-jepa-representation-collapse",
+          title: 'LATEST BLOG: [Zero Loss, Zero Learning: How JEPA World Models Collapse, and How...',
+          description: "",
+          section: "News",},{id: "projects-topofuse",
+          title: 'TopoFuse',
+          description: "Topology-aware tri-planar fusion for 3D cryo-electron tomography segmentation. ECCV 2026.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/1_topofuse/";
+            },},{id: "projects-feasibility-guaranteed-grid-learning",
+          title: 'Feasibility-Guaranteed Grid Learning',
+          description: "A hybrid neural architecture that enforces 100% feasibility of power-grid constraints.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/2_grid_feasibility/";
+            },},{id: "projects-spatio-temporal-gnn-for-solar-forecasting",
+          title: 'Spatio-Temporal GNN for Solar Forecasting',
+          description: "Graph neural networks with topological features for solar-irradiance forecasting and grid stability.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/3_solar_gnn/";
+            },},{id: "projects-gnss-jamming-detection",
+          title: 'GNSS Jamming Detection',
+          description: "Bi-LSTM models that detect and classify radio-frequency jamming in satellite navigation signals. IEEE GCWCN 2025.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/4_gnss_jamming/";
+            },},{id: "projects-low-latency-vlm-inference",
+          title: 'Low-Latency VLM Inference',
+          description: "A vLLM serving pipeline for a fine-tuned QwenVL model with 38 ms inference latency.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/5_vlm_inference/";
+            },},{id: "projects-generative-diffusion-model",
+          title: 'Generative Diffusion Model',
+          description: "A from-scratch Denoising Diffusion Probabilistic Model for image synthesis, FID 12.37.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/6_ddpm/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6E%65%65%6C%65%73%68%67%75%70%74%61%33%39%39@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=JXLzjDsAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Neelesh-Gupta", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/neelesh-gupta-92b2bb2b5", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/neeleshgupta.github.io/assets/pdf/Neelesh_Gupta_CV.pdf", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/neeleshgupta.github.io/assets/al_search/js/shortcut-key.js"></script> </body> </html>

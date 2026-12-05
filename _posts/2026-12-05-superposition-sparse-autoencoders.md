@@ -58,11 +58,11 @@ Readers who work through the post will be able to:
 
 ## Why nearly orthogonal directions are cheap
 
-Requiring exactly zero dot products limits $$\mathbb{R}^d$$ to $$d$$ vectors. Relaxing the requirement to $$|v_i^\top v_j| \le \epsilon$$ makes the count grow exponentially in $$d$$. The cosine between two random unit vectors in $$\mathbb{R}^d$$ is approximately Gaussian with mean 0 and variance $$1/d$$. In 512 dimensions that is a standard deviation of 0.044, so two random directions typically lie within about 2.5° of a right angle. The same concentration of measure that underlies the Johnson-Lindenstrauss lemma (for which [Dasgupta & Gupta, 2003](https://doi.org/10.1002/rsa.10073) give an elementary proof) shows that there exist $$\exp(c\,\epsilon^2 d)$$ unit vectors with every pairwise $$|\cos| \le \epsilon$$.
+Requiring exactly zero dot products limits $$\mathbb{R}^d$$ to $$d$$ vectors. Relaxing the requirement to $$ert v_i^\top v_jert  \le \epsilon$$ makes the count grow exponentially in $$d$$. The cosine between two random unit vectors in $$\mathbb{R}^d$$ is approximately Gaussian with mean 0 and variance $$1/d$$. In 512 dimensions that is a standard deviation of 0.044, so two random directions typically lie within about 2.5° of a right angle. The same concentration of measure that underlies the Johnson-Lindenstrauss lemma (for which [Dasgupta & Gupta, 2003](https://doi.org/10.1002/rsa.10073) give an elementary proof) shows that there exist $$\exp(c\,\epsilon^2 d)$$ unit vectors with every pairwise $$ert \cosert  \le \epsilon$$.
 
 There is also a limit on how small the worst overlap can be made. For $$N > d$$ unit vectors, the Welch bound ([Welch, 1974](https://doi.org/10.1109/TIT.1974.1055219)) states that the worst pair overlaps by at least
 
-$$\max_{i \neq j} |v_i^\top v_j| \;\ge\; \sqrt{\frac{N - d}{d\,(N - 1)}}.$$
+$$\max_{i \neq j} ert v_i^\top v_jert  \;\ge\; \sqrt{\frac{N - d}{d\,(N - 1)}}.$$
 
 At $$N = d$$ the bound is 0, which an orthonormal basis attains, and as $$N \to \infty$$ it approaches $$1/\sqrt{d}$$. It holds because the Gram matrix $$V^\top V$$ has $$N$$ ones on its diagonal but rank at most $$d$$, which forces some off-diagonal entries to be large. The bound charges for *absolute* overlap, so a cosine of $$-0.8$$ counts as heavily as $$+0.8$$. This detail matters later, because the toy model treats the two signs very differently.
 
@@ -154,13 +154,13 @@ $$\hat{x} = \mathrm{ReLU}\!\left(W^\top W x + b\right),$$
 
 $$\mathcal{L} = \mathbb{E}_x \sum_{i=1}^{n} I_i\,(x_i - \hat{x}_i)^2 .$$
 
-Column $$w_i$$ of $$W \in \mathbb{R}^{m \times n}$$ is the direction assigned to feature $$i$$ in the hidden space, and $$\|w_i\| \approx 0$$ means the model has dropped that feature. $$b$$ is a per-feature bias, and the importance $$I_i$$ weights each feature's reconstruction error. The experiments here use $$n = 5$$, $$m = 2$$ and $$I_i = 0.9^i$$. Expanding a single output before the ReLU gives
+Column $$w_i$$ of $$W \in \mathbb{R}^{m \times n}$$ is the direction assigned to feature $$i$$ in the hidden space, and $$\Vert w_i\Vert  \approx 0$$ means the model has dropped that feature. $$b$$ is a per-feature bias, and the importance $$I_i$$ weights each feature's reconstruction error. The experiments here use $$n = 5$$, $$m = 2$$ and $$I_i = 0.9^i$$. Expanding a single output before the ReLU gives
 
-$$(W^\top W x)_i \;=\; \underbrace{\|w_i\|^2\, x_i}_{\text{self term}} \;+\; \underbrace{\sum_{j \neq i} (w_i^\top w_j)\, x_j}_{\text{interference}}.$$
+$$(W^\top W x)_i \;=\; \underbrace{\Vert w_i\Vert ^2\, x_i}_{\text{self term}} \;+\; \underbrace{\sum_{j \neq i} (w_i^\top w_j)\, x_j}_{\text{interference}}.$$
 
-Without the ReLU, interference passes straight into the output. The best a linear model can then do is store the $$m$$ most important features on orthogonal directions and discard the rest, which is the PCA solution. The ReLU changes this. Suppose only feature $$j$$ is active. An inactive output $$i$$ then has pre-activation $$(w_i^\top w_j)\,x_j + b_i$$. When the overlap is negative and the bias is not positive, the pre-activation is negative, and the ReLU returns exactly the correct value, 0, at no cost. A small positive overlap can be cancelled by a negative bias. Only a positive term $$(w_i^\top w_j)\,x_j$$ larger than $$|b_i|$$ leaks into the output.
+Without the ReLU, interference passes straight into the output. The best a linear model can then do is store the $$m$$ most important features on orthogonal directions and discard the rest, which is the PCA solution. The ReLU changes this. Suppose only feature $$j$$ is active. An inactive output $$i$$ then has pre-activation $$(w_i^\top w_j)\,x_j + b_i$$. When the overlap is negative and the bias is not positive, the pre-activation is negative, and the ReLU returns exactly the correct value, 0, at no cost. A small positive overlap can be cancelled by a negative bias. Only a positive term $$(w_i^\top w_j)\,x_j$$ larger than $$ert b_iert $$ leaks into the output.
 
-In the code, `W`, `b` and `importance` correspond to $$W$$, $$b$$ and $$I_i$$; `sample_features` draws $$x$$ at sparsity $$S$$, and `train_toy` trains one model per sparsity value in parallel. Cell 3 trains a linear model and a ReLU model at $$S = 0.9$$ and prints the norms $$\|w_i\|$$. It then activates feature 0 alone and splits each ReLU output into self term, interference and bias, using an `assert` to confirm that the decomposition is exact.
+In the code, `W`, `b` and `importance` correspond to $$W$$, $$b$$ and $$I_i$$; `sample_features` draws $$x$$ at sparsity $$S$$, and `train_toy` trains one model per sparsity value in parallel. Cell 3 trains a linear model and a ReLU model at $$S = 0.9$$ and prints the norms $$\Vert w_i\Vert $$. It then activates feature 0 alone and splits each ReLU output into self term, interference and bias, using an `assert` to confirm that the decomposition is exact.
 
 ```python
 n_features, m_hidden = 5, 2
@@ -254,7 +254,7 @@ On this measure the pentagon scores 0.309. The $$-0.809$$ pairs that dominate it
 
 Storing feature $$i$$ pays off whenever it is active, which happens with probability $$1 - S$$. The costly failure, two overlapping features active on the same input, requires both to be on, which happens with probability of roughly $$(1 - S)^2$$. The ratio of cost to benefit therefore scales roughly like $$1 - S$$. For dense features, superposition is a poor trade. For very sparse features, it is almost free.
 
-Cell 4 sweeps seven sparsity values from 0 to 0.99. At each value it trains three independently initialized copies, keeps the one with the lowest loss, and rotates it (mirroring it if needed) with `canonical` so that feature 0 points upward; neither operation changes the angles between features, and they only align the panels. It then counts the features with $$\|w_i\| > 0.5$$ and reports the largest positive and largest absolute overlap among them.
+Cell 4 sweeps seven sparsity values from 0 to 0.99. At each value it trains three independently initialized copies, keeps the one with the lowest loss, and rotates it (mirroring it if needed) with `canonical` so that feature 0 points upward; neither operation changes the angles between features, and they only align the panels. It then counts the features with $$\Vert w_i\Vert  > 0.5$$ and reports the largest positive and largest absolute overlap among them.
 
 ```python
 sparsities = torch.tensor([0.0, 0.5, 0.7, 0.8, 0.9, 0.95, 0.99])
@@ -342,7 +342,7 @@ The width $$M$$ is much larger than $$d$$ and reaches millions in production sys
 
 On a real model the true $$f_j$$ are unknown, so recovery cannot be checked directly; practitioners instead measure reconstruction quality, sparsity and how interpretable the latents appear. Testing recovery itself requires planting the answer. In cell 5, `F_true` holds 64 unit feature directions in 32 dimensions. `sample_world` switches each feature on with probability $$3/64$$ at a magnitude drawn uniformly from $$[0.5, 1.5]$$, then adds noise ($$\sigma = 0.01$$). `recovery` computes a common score, the mean max cosine similarity (MMCS):
 
-$$\text{MMCS} = \frac{1}{n}\sum_{j=1}^{n}\; \max_{i}\; \frac{f_j^\top W_{\text{dec}}[:, i]}{\|W_{\text{dec}}[:, i]\|}.$$
+$$\text{MMCS} = \frac{1}{n}\sum_{j=1}^{n}\; \max_{i}\; \frac{f_j^\top W_{\text{dec}}[:, i]}{\Vert W_{\text{dec}}[:, i]\Vert }.$$
 
 ```python
 n_true, d_act = 64, 32  # 2x more features than dimensions
@@ -380,13 +380,13 @@ A typical input contains 2.99 active features, with a tail reaching 12, and the 
 
 The classic SAE objective adds an L1 penalty on the latents:
 
-$$\mathcal{L}_{\text{L1}} = \|x - \hat{x}\|_2^2 + \lambda\,\|z\|_1 .$$
+$$\mathcal{L}_{\text{L1}} = \Vert x - \hat{x}\Vert _2^2 + \lambda\,\Vert z\Vert _1 .$$
 
 Without a constraint, this objective can be satisfied trivially. Scaling decoder column $$i$$ up by a factor of 10 and $$z_i$$ down by the same factor leaves the reconstruction unchanged and cuts the penalty tenfold. The decoder columns are therefore renormalized to unit length after every optimization step.
 
 Even with that constraint, L1 is biased, and a one-dimensional case shows why. Consider a single active feature of magnitude $$a$$ along a unit direction $$f$$, and assume the decoder has learned that direction exactly. For a latent value $$z \ge 0$$, the loss is
 
-$$\ell(z) = \|a f - z f\|^2 + \lambda z = (a - z)^2 + \lambda z.$$
+$$\ell(z) = \Vert a f - z f\Vert ^2 + \lambda z = (a - z)^2 + \lambda z.$$
 
 Setting the derivative $$-2(a - z) + \lambda$$ to zero and clipping at zero gives
 
@@ -398,7 +398,7 @@ TopK ([Gao et al., 2024](https://arxiv.org/abs/2406.04093)) separates the two qu
 
 $$z = \mathrm{ReLU}\big(\mathrm{TopK}_k(W_{\text{enc}}(x - b_{\text{dec}}) + b_{\text{enc}})\big),$$
 
-$$\mathcal{L}_{\text{TopK}} = \|x - \hat{x}\|_2^2 .$$
+$$\mathcal{L}_{\text{TopK}} = \Vert x - \hat{x}\Vert _2^2 .$$
 
 At most $$k$$ latents can be active (the number of active latents is written $$L_0$$ below), and no term pulls the surviving values toward zero. The price is a hard cap: an input that contains more than $$k$$ real features must drop some of them.
 

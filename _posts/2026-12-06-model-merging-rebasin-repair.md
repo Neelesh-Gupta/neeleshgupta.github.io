@@ -50,7 +50,7 @@ $$\theta(\alpha) = (1-\alpha)\,\theta_A + \alpha\,\theta_B,\qquad \alpha\in[0,1]
 
 from A ($$\alpha=0$$) to B ($$\alpha=1$$), where $$\alpha=0.5$$ is the plain average. If both endpoints lie in the same valley, the path stays low. If they lie in different valleys, it must cross whatever ridge separates them, and the *loss barrier* ([Frankle et al., 2020](https://arxiv.org/abs/1912.05671)) measures the height of that crossing:
 
-$$\begin{aligned} \mathcal{B}(\theta_A,\theta_B)=\max_{\alpha\in[0,1]}\Big[\,& \underbrace{\mathcal{L}\big(\theta(\alpha)\big)}_{\text{loss on the path}} \ & -\underbrace{\big((1-\alpha)\,\mathcal{L}(\theta_A)+\alpha\,\mathcal{L}(\theta_B)\big)}_{\text{chord between the endpoint losses}}\Big]. \end{aligned}$$
+$$\begin{aligned} \mathcal{B}(\theta_A,\theta_B)=\max_{\alpha\in[0,1]}\Big[\,& \underbrace{\mathcal{L}\big(\theta(\alpha)\big)}_{\text{loss on the path}} \\ & -\underbrace{\big((1-\alpha)\,\mathcal{L}(\theta_A)+\alpha\,\mathcal{L}(\theta_B)\big)}_{\text{chord between the endpoint losses}}\Big]. \end{aligned}$$
 
 Here $$\mathcal{L}$$ is the test cross-entropy. The second term is the chord joining the two endpoint losses, so $$\mathcal{B}$$ is the largest vertical gap between the loss curve and that chord. Because the gap is zero at both ends, $$\mathcal{B}\ge 0$$ always holds, and networks with $$\mathcal{B}\approx 0$$ are called *linearly mode connected*. Frankle et al. define the barrier with test error rather than loss; this article reports both, evaluated at 21 values of $$\alpha$$ (`barrier()` in cell 3).
 
@@ -223,7 +223,7 @@ Nothing in the architecture makes neuron 7 of a hidden layer special. Swapping n
 
 Formally, the MLP can be written as
 
-$$\begin{aligned} h_0 &= x, \ h_\ell &= \sigma(W_\ell h_{\ell-1} + b_\ell)\quad(\ell = 1,\dots,L), \ f(x) &= W_{L+1}h_L + b_{L+1}, \end{aligned}$$
+$$\begin{aligned} h_0 &= x, \\ h_\ell &= \sigma(W_\ell h_{\ell-1} + b_\ell)\quad(\ell = 1,\dots,L), \\ f(x) &= W_{L+1}h_L + b_{L+1}, \end{aligned}$$
 
 where $$\sigma$$ is the ReLU applied element-wise and $$L = 5$$. A *permutation matrix* $$P$$ is the identity matrix with its rows reordered, so $$P^\top P = I$$, and because ReLU acts on each entry separately, $$\sigma(Pz) = P\,\sigma(z)$$. Choosing a permutation $$P_\ell$$ for every hidden layer, with $$P_0 = P_{L+1} = I$$ (input pixels and output classes cannot be reordered), the weights are transformed as
 
@@ -231,7 +231,7 @@ $$W_\ell \;\mapsto\; P_\ell W_\ell P_{\ell-1}^\top,\qquad b_\ell \;\mapsto\; P_\
 
 If $$h'_{\ell-1} = P_{\ell-1}h_{\ell-1}$$, then
 
-$$\begin{aligned} h'_\ell &= \sigma\big(P_\ell W_\ell P_{\ell-1}^\top P_{\ell-1} h_{\ell-1} + P_\ell b_\ell\big) \ &= \sigma\big(P_\ell(W_\ell h_{\ell-1} + b_\ell)\big) = P_\ell h_\ell , \end{aligned}$$
+$$\begin{aligned} h'_\ell &= \sigma\big(P_\ell W_\ell P_{\ell-1}^\top P_{\ell-1} h_{\ell-1} + P_\ell b_\ell\big) \\ &= \sigma\big(P_\ell(W_\ell h_{\ell-1} + b_\ell)\big) = P_\ell h_\ell , \end{aligned}$$
 
 By induction, every hidden state is merely reordered, and at the output $$P_{L+1}=I$$ gives $$f'(x) = W_{L+1}P_L^\top P_L h_L + b_{L+1} = f(x)$$ exactly.
 
@@ -282,13 +282,13 @@ The shuffle moved 99.7% of the hidden units, and the cosine similarity between B
 
 Permutations do not change the length of a weight vector. Minimising $$\lVert\theta_A - \pi(\theta_B)\rVert^2$$ over permutations $$\pi = (P_1,\dots,P_L)$$ is therefore equivalent to maximising the inner product, which is the *weight matching* objective of Git Re-Basin ([Ainsworth et al., 2022](https://arxiv.org/abs/2209.04836)):
 
-$$\begin{aligned} \max_{P_1,\dots,P_L}\ & \sum_{\ell=1}^{L+1}\Big\langle W^A_\ell,\ P_\ell W^B_\ell P_{\ell-1}^\top\Big\rangle_F \ & +\; \sum_{\ell=1}^{L}\big\langle b^A_\ell,\ P_\ell b^B_\ell\big\rangle, \end{aligned}$$
+$$\begin{aligned} \max_{P_1,\dots,P_L}\ & \sum_{\ell=1}^{L+1}\Big\langle W^A_\ell,\ P_\ell W^B_\ell P_{\ell-1}^\top\Big\rangle_F \\ & +\; \sum_{\ell=1}^{L}\big\langle b^A_\ell,\ P_\ell b^B_\ell\big\rangle, \end{aligned}$$
 
 where $$\langle X, Y\rangle_F = \sum_{ij} X_{ij}Y_{ij}$$ multiplies two matrices entry by entry and sums the result.
 
 Each $$P_\ell$$ appears in two layers, reordering the rows of $$W_\ell$$ and the columns of $$W_{\ell+1}$$, so the choices are coupled, and Ainsworth et al. show that the joint problem is NP-hard. Their approach, followed here, holds every other permutation fixed and optimises one layer at a time. Collecting the terms that contain $$P_\ell$$ (using $$\langle X, PY\rangle_F = \langle P, XY^\top\rangle_F$$ and $$\langle X, YP^\top\rangle_F = \langle P, X^\top Y\rangle_F$$) leaves
 
-$$\begin{aligned} & \big\langle P_\ell,\ S_\ell\big\rangle_F, \ S_\ell &= \underbrace{W^A_\ell\big(W^B_\ell P_{\ell-1}^\top\big)^{\!\top}}_{\text{incoming weights}} + \underbrace{b^A_\ell\, {b^B_\ell}^{\!\top}}_{\text{biases}} \ &\quad + \underbrace{{W^A_{\ell+1}}^{\!\top}\big(P_{\ell+1}W^B_{\ell+1}\big)}_{\text{outgoing weights}} . \end{aligned}$$
+$$\begin{aligned} & \big\langle P_\ell,\ S_\ell\big\rangle_F, \\ S_\ell &= \underbrace{W^A_\ell\big(W^B_\ell P_{\ell-1}^\top\big)^{\!\top}}_{\text{incoming weights}} + \underbrace{b^A_\ell\, {b^B_\ell}^{\!\top}}_{\text{biases}} \\ &\quad + \underbrace{ (W^A_{\ell+1})^{\!\top}\big(P_{\ell+1}W^B_{\ell+1}\big)}_{\text{outgoing weights}} . \end{aligned}$$
 
 Entry $$S_\ell[i,j]$$ scores neuron $$i$$ of A against neuron $$j$$ of B through their incoming weights, biases and outgoing weights. Because $$P_\ell$$ contains exactly one 1 in each row and column, $$\langle P_\ell, S_\ell\rangle_F$$ selects one entry from every row and every column and adds them. This is a *linear assignment problem*: pair each neuron of A with exactly one neuron of B so that the total similarity is as large as possible. Enumerating all $$O(n^3)$$ pairings is infeasible, but the problem has exact polynomial-time solutions. The classic Hungarian algorithm runs in $$n!$$. It relies on the fact that shifting an entire row or column of scores by a constant changes every pairing's total by the same amount, and it keeps shifting until an optimal pairing can be read off directly. The code calls `scipy.optimize.linear_sum_assignment`, which implements a closely related exact method (a modified Jonker-Volgenant algorithm) and solves a 256 × 256 instance in milliseconds.
 
@@ -363,7 +363,7 @@ Averaging two noisy thermometer readings partly cancels their noise. Matched neu
 
 At layer 1 the effect is exact. The merged network receives the same input as both endpoints, and pre-activations are linear in the weights, so at $$\alpha=0.5$$, $$z^{\text{merged}}_1 = \tfrac12(z^A_1 + z^B_1)$$. For a single neuron whose responses across images have variances $$\sigma_A^2$$ and $$\sigma_B^2$$ and correlation $$\rho$$,
 
-$$\begin{aligned} \operatorname{Var}\!\Big(\frac{z^A + z^B}{2}\Big) &= \frac{\sigma_A^2 + \sigma_B^2 + 2\rho\,\sigma_A\sigma_B}{4} \ &\overset{\sigma_A=\sigma_B=\sigma}{=}\ \frac{1+\rho}{2}\,\sigma^2 . \end{aligned}$$
+$$\begin{aligned} \operatorname{Var}\!\Big(\frac{z^A + z^B}{2}\Big) &= \frac{\sigma_A^2 + \sigma_B^2 + 2\rho\,\sigma_A\sigma_B}{4} \\ &\overset{\sigma_A=\sigma_B=\sigma}{=}\ \frac{1+\rho}{2}\,\sigma^2 . \end{aligned}$$
 
 Only $$\rho = 1$$ preserves the variance. At $$\rho = 0.5$$ the neuron retains 75% of it, while unaligned neurons, with $$\rho\approx 0$$, lose half.
 
@@ -435,7 +435,7 @@ At layer 1, prediction and measurement agree exactly, at 0.900 each, with $$\rho
 
 REPAIR ([Jordan et al., 2022](https://arxiv.org/abs/2211.08403)) starts from the observation that the desired statistics of each neuron are known. A natural target is the interpolation of the endpoints' statistics:
 
-$$\begin{aligned} \mu^{\text{goal}}_k &= (1-\alpha)\,\mu^A_k + \alpha\,\mu^B_k, \ \sigma^{\text{goal}}_k &= (1-\alpha)\,\sigma^A_k + \alpha\,\sigma^B_k . \end{aligned}$$
+$$\begin{aligned} \mu^{\text{goal}}_k &= (1-\alpha)\,\mu^A_k + \alpha\,\mu^B_k, \\ \sigma^{\text{goal}}_k &= (1-\alpha)\,\sigma^A_k + \alpha\,\sigma^B_k . \end{aligned}$$
 
 After measuring the merged neuron's actual mean $$\mu^m_k$$ and standard deviation $$\sigma^m_k$$, the pre-activation is standardised and rescaled: $$z_k \mapsto (z_k - \mu^m_k)\,\sigma^{\text{goal}}_k/\sigma^m_k + \mu^{\text{goal}}_k$$. Because $$z_k = w_k^\top h + b_k$$ is affine, the correction folds directly into the weights. With $$s_k = \sigma^{\text{goal}}_k/\sigma^m_k$$,
 

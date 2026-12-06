@@ -2,7 +2,7 @@
 layout: post
 title: "Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee"
 date: 2026-12-06 12:30:00+0530
-description: Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops: calibration draws, hard inputs and drift.
+description: "Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift."
 tags: conformal-prediction uncertainty-quantification calibration coverage pytorch
 categories: machine-learning
 related_posts: false

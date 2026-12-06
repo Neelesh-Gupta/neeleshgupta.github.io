@@ -1,175 +1,206 @@
-/* https://github.com/jwarby/jekyll-pygments-themes */
-.highlight pre {
-  background-color: #404040;
+/*
+ * Code blocks: a VS Code Dark+ style palette on a dark panel, with a language label and an
+ * always-visible copy button. This file replaces the theme gem's file of the same name (the
+ * dark-mode stylesheet). jekyll-pygments-themes-github.css (light mode) holds the same rules,
+ * so code blocks look the same in both modes; keep the two files identical.
+ */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap");
+
+/* ---------- panel ---------- */
+div.highlighter-rouge,
+div.highlighter-rouge div.highlight,
+div.highlighter-rouge .code-display-wrapper {
+  background: transparent;
 }
-.highlight .c {
-  color: #999999;
+
+div.highlighter-rouge pre.highlight {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #2d2d2d;
+  border-radius: 10px;
+  padding: 2.3rem 1.15rem 1.05rem;
+  margin: 0 0 1.25rem;
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  tab-size: 4;
+  font-variant-ligatures: none; /* keep -> and != as typed */
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
+}
+
+div.highlighter-rouge pre.highlight code {
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+}
+
+/* ---------- language label and copy button (top right) ---------- */
+div.highlighter-rouge .code-display-wrapper::before {
+  position: absolute;
+  top: 0.6rem;
+  right: 2.6rem;
+  z-index: 1;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 0.75rem;
+  color: #9d9d9d;
+  pointer-events: none;
+}
+div.language-python .code-display-wrapper::before {
+  content: "python";
+}
+div.language-text .code-display-wrapper::before {
+  content: "output";
+}
+div.language-bash .code-display-wrapper::before {
+  content: "bash";
+}
+
+div.highlighter-rouge .code-display-wrapper .copy {
+  top: 0.4rem;
+  right: 0.55rem;
+  z-index: 1;
+  padding: 0.15rem 0.35rem;
+  background: transparent;
+  border: none;
+  color: #9d9d9d;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  cursor: pointer;
+}
+div.highlighter-rouge .code-display-wrapper .copy:hover,
+div.highlighter-rouge .code-display-wrapper .copy:focus-visible {
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* ---------- tokens (VS Code Dark+) ---------- */
+.highlighter-rouge .highlight .err {
+  color: #d4d4d4;
+  background: none;
+}
+/* comments */
+.highlighter-rouge .highlight .c,
+.highlighter-rouge .highlight .c1,
+.highlighter-rouge .highlight .cm,
+.highlighter-rouge .highlight .cs,
+.highlighter-rouge .highlight .ch {
+  color: #6a9955;
+  font-style: normal;
+  font-weight: normal;
+}
+.highlighter-rouge .highlight .cp {
+  color: #c586c0;
+  font-style: normal;
+  font-weight: normal;
+}
+/* keywords */
+.highlighter-rouge .highlight .k,
+.highlighter-rouge .highlight .kn,
+.highlighter-rouge .highlight .ow {
+  color: #c586c0;
+  font-weight: normal;
+}
+
+.highlighter-rouge .highlight .bp {
+  color: #569cd6;
+  font-weight: normal;
+}
+/* names */
+.highlighter-rouge .highlight .n,
+.highlighter-rouge .highlight .nv,
+.highlighter-rouge .highlight .vi,
+.highlighter-rouge .highlight .na,
+.highlighter-rouge .highlight .py,
+.highlighter-rouge .highlight .nl {
+  color: #9cdcfe;
+  font-weight: normal;
+}
+.highlighter-rouge .highlight .nf,
+.highlighter-rouge .highlight .nb,
+.highlighter-rouge .highlight .nd {
+  color: #dcdcaa;
+  font-weight: normal;
+}
+.highlighter-rouge .highlight .nc,
+.highlighter-rouge .highlight .nn,
+.highlighter-rouge .highlight .ne,
+.highlighter-rouge .highlight .nt {
+  color: #4ec9b0;
+  font-weight: normal;
+}
+.highlighter-rouge .highlight .no,
+.highlighter-rouge .highlight .ni {
+  color: #4fc1ff;
+}
+/* literals */
+.highlighter-rouge .highlight .m,
+.highlighter-rouge .highlight .mb,
+.highlighter-rouge .highlight .mf,
+.highlighter-rouge .highlight .mi,
+.highlighter-rouge .highlight .mo {
+  color: #b5cea8;
+}
+.highlighter-rouge .highlight .s,
+.highlighter-rouge .highlight .s1,
+.highlighter-rouge .highlight .s2,
+.highlighter-rouge .highlight .sa,
+.highlighter-rouge .highlight .sb,
+.highlighter-rouge .highlight .sc,
+.highlighter-rouge .highlight .sd,
+.highlighter-rouge .highlight .dl,
+.highlighter-rouge .highlight .sh,
+.highlighter-rouge .highlight .sx {
+  color: #ce9178;
+  font-style: normal;
+}
+.highlighter-rouge .highlight .se {
+  color: #d7ba7d;
+}
+.highlighter-rouge .highlight .si {
+  color: #569cd6;
+}
+/* operators, punctuation, plain text */
+.highlighter-rouge .highlight .o,
+.highlighter-rouge .highlight .p,
+.highlighter-rouge .highlight .w,
+.highlighter-rouge .highlight .l,
+.highlighter-rouge .highlight .g,
+.highlighter-rouge .highlight .x {
+  color: #d4d4d4;
+  font-weight: normal;
+}
+/* diffs and generic output */
+.highlighter-rouge .highlight .gi {
+  color: #89d185;
+  background: none;
+}
+.highlighter-rouge .highlight .gr,
+.highlighter-rouge .highlight .gt {
+  color: #f48771;
+}
+.highlighter-rouge .highlight .go {
+  color: #d4d4d4;
+}
+.highlighter-rouge .highlight .ge {
   font-style: italic;
-} /* Comment */
-.highlight .err {
-  color: #a61717;
-  background-color: #e3d2d2;
-} /* Error */
-.highlight .g {
-  color: #d0d0d0;
-} /* Generic */
-.highlight .k {
-  color: #6ab825;
-  font-weight: bold;
-} /* Keyword */
-.highlight .l {
-  color: #d0d0d0;
-} /* Literal */
-.highlight .n {
-  color: #d0d0d0;
-} /* Name */
-.highlight .o {
-  color: #d0d0d0;
-} /* Operator */
-.highlight .x {
-  color: #d0d0d0;
-} /* Other */
-.highlight .p {
-  color: #d0d0d0;
-} /* Punctuation */
-.highlight .cm {
-  color: #999999;
-  font-style: italic;
-} /* Comment.Multiline */
-.highlight .cp {
-  color: #cd2828;
-  font-weight: bold;
-} /* Comment.Preproc */
-.highlight .c1 {
-  color: #999999;
-  font-style: italic;
-} /* Comment.Single */
-.highlight .cs {
-  color: #e50808;
-  font-weight: bold;
-  background-color: #520000;
-} /* Comment.Special */ /* Generic.Deleted */
-.highlight .ge {
-  color: #d0d0d0;
-  font-style: italic;
-} /* Generic.Emph */
-.highlight .gr {
-  color: #d22323;
-} /* Generic.Error */ /* Generic.Heading */
-.highlight .gi {
-  color: #589819;
-} /* Generic.Inserted */
-.highlight .go {
-  color: #cccccc;
-} /* Generic.Output */ /* Generic.Prompt */
-.highlight .gs {
-  color: #d0d0d0;
-  font-weight: bold;
-} /* Generic.Strong */ /* Generic.Subheading */
-.highlight .gt {
-  color: #d22323;
-} /* Generic.Traceback */ /* Keyword.Constant */ /* Keyword.Declaration */
-.highlight .kn {
-  color: #6ab825;
-  font-weight: bold;
-} /* Keyword.Namespace */ /* Keyword.Pseudo */ /* Keyword.Reserved */ /* Keyword.Type */
-.highlight .ld {
-  color: #d0d0d0;
-} /* Literal.Date */
-.highlight .m {
-  color: #3677a9;
-} /* Literal.Number */
-.highlight .s {
-  color: #ed9d13;
-} /* Literal.String */
-.highlight .na {
-  color: #bbbbbb;
-} /* Name.Attribute */
-.highlight .nb {
-  color: #24909d;
-} /* Name.Builtin */
-.highlight .nc {
-  color: #447fcf;
-  text-decoration: underline;
-} /* Name.Class */
-.highlight .no {
-  color: #40ffff;
-} /* Name.Constant */
-.highlight .nd {
-  color: #ffa500;
-} /* Name.Decorator */
-.highlight .ni {
-  color: #d0d0d0;
-} /* Name.Entity */
-.highlight .ne {
-  color: #bbbbbb;
-} /* Name.Exception */
-.highlight .nf {
-  color: #447fcf;
-} /* Name.Function */
-.highlight .nl {
-  color: #d0d0d0;
-} /* Name.Label */
-.highlight .nn {
-  color: #447fcf;
-  text-decoration: underline;
-} /* Name.Namespace */ /* Name.Other */
-.highlight .py {
-  color: #d0d0d0;
-} /* Name.Property */
-.highlight .nt {
-  color: #6ab825;
-  font-weight: bold;
-} /* Name.Tag */
-.highlight .nv {
-  color: #40ffff;
-} /* Name.Variable */
-.highlight .ow {
-  color: #6ab825;
-  font-weight: bold;
-} /* Operator.Word */
-.highlight .w {
-  color: #666666;
-} /* Text.Whitespace */
-.highlight .mf {
-  color: #3677a9;
-} /* Literal.Number.Float */ /* Literal.Number.Hex */
-.highlight .mi {
-  color: #3677a9;
-} /* Literal.Number.Integer */
-.highlight .mo {
-  color: #3677a9;
-} /* Literal.Number.Oct */
-.highlight .sb {
-  color: #ed9d13;
-} /* Literal.String.Backtick */
-.highlight .sc {
-  color: #ed9d13;
-} /* Literal.String.Char */
-.highlight .sd {
-  color: #ed9d13;
-} /* Literal.String.Doc */
-.highlight .s2 {
-  color: #ed9d13;
-} /* Literal.String.Double */
-.highlight .se {
-  color: #ed9d13;
-} /* Literal.String.Escape */
-.highlight .sh {
-  color: #ed9d13;
-} /* Literal.String.Heredoc */
-.highlight .si {
-  color: #ed9d13;
-} /* Literal.String.Interpol */
-.highlight .sx {
-  color: #ffa500;
-} /* Literal.String.Other */ /* Literal.String.Regex */
-.highlight .s1 {
-  color: #ed9d13;
-} /* Literal.String.Single */ /* Literal.String.Symbol */
-.highlight .bp {
-  color: #24909d;
-} /* Name.Builtin.Pseudo */ /* Name.Variable.Class */ /* Name.Variable.Global */
-.highlight .vi {
-  color: #40ffff;
-} /* Name.Variable.Instance */ /* Literal.Number.Integer.Long */
+}
+.highlighter-rouge .highlight .gs {
+  font-weight: 600;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 576px) {
+  div.highlighter-rouge pre.highlight {
+    font-size: 0.78rem;
+    padding: 2.1rem 0.8rem 0.85rem;
+  }
+}

@@ -10,6 +10,23 @@ toc:
   sidebar: left
 ---
 
+<style>
+  /* This post only: fill the window and keep everything inside it, so nothing slides sideways. */
+  @media (min-width: 576px) {
+    .container[role="main"], .navbar .container, footer .container { max-width: calc(100vw - 32px); }
+    .container[role="main"] > .row > .col-sm-3 { flex: 0 0 16%; max-width: 16%; }
+    .container[role="main"] > .row > .col-sm-9 { flex: 0 0 84%; max-width: 84%; }
+  }
+  .post-content img { max-width: min(100%, 960px) !important; height: auto; }
+  /* code cells and their printed outputs wrap instead of scrolling */
+  .post-content pre, .post-content pre code, .post-content pre.highlight, .post-content pre.highlight code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* display equations: the widest are split onto two lines; anything left stays inside its own box */
+  mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  @media (max-width: 575px) {
+    .post-content mjx-container[display] { font-size: 90% !important; }
+  }
+</style>
+
 If you've ever pulled an open large language model (LLM) onto your laptop, you've probably seen a name like gemma3:4b-it-q4_K_M and hit enter without a second thought. The "4b" means 4 billion parameters, "it" means instruction-tuned, and q4_K_M is llama.cpp's medium 4-bit format. Ollama lists the same Gemma 3 4B model at 8.6 GB in 16-bit and 3.4 GB as q4_K_M: about 60% smaller, and it fits on machines the full version won't.
 
 So what was in those missing 5 GB? Most of the weights went from 16-bit numbers to roughly 4-bit ones, with far fewer values to choose from. That has to cost something. In a quick chat you may never notice, but research on quantized reasoning models finds that below 4 bits, the hardest problems are where accuracy goes first.
@@ -32,7 +49,7 @@ Models are usually trained in BF16 (bfloat16, short for "brain floating point") 
 
 Quantizing a tensor means picking a grid and snapping every weight to its nearest point. Symmetric absmax (absolute-maximum) quantization, the simplest scheme, sets the step size $$\Delta$$ from the largest weight on the grid:
 
-$$\Delta = \frac{\max_i |w_i|}{2^{b-1}-1}, \qquad q_i = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{w_i}{\Delta}\right),\, -(2^{b-1}-1),\, 2^{b-1}-1\right), \qquad \hat w_i = \Delta\, q_i$$
+$$\begin{gathered} \Delta = \frac{\max_i \lvert w_i\rvert}{2^{b-1}-1}, \qquad \hat w_i = \Delta\, q_i, \\ q_i = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{w_i}{\Delta}\right),\, -(2^{b-1}-1),\, 2^{b-1}-1\right) \end{gathered}$$
 
 Here $$b$$ is the bit width, $$w_i$$ the original weight, $$q_i$$ the stored integer code (−7 to 7 for INT4), and $$\hat w_i$$ the value the model computes with. Asymmetric schemes add a zero-point $$z$$, $$\hat w_i = \Delta(q_i - z)$$, and nothing below changes. Grid points sit $$\Delta$$ apart, so no weight moves more than half a step:
 
@@ -264,7 +281,7 @@ I call the result of naive post-hoc rounding "quantization shock" (my label, not
 
 So why does anyone quantize? Every new token means reading every weight from GPU memory once, with little arithmetic per weight, so at batch size 1 memory bandwidth is the speed limit:
 
-$$\text{weight memory} = N_\text{params} \times \frac{b}{8}\ \text{bytes}, \qquad \text{tokens/s} \lesssim \frac{\text{memory bandwidth}}{\text{weight memory}}$$
+$$\begin{gathered} \text{weight memory} = N_\text{params} \times \frac{b}{8}\ \text{bytes}, \\ \text{tokens/s} \lesssim \frac{\text{memory bandwidth}}{\text{weight memory}} \end{gathered}$$
 
 Cell 6 runs those formulas for real hardware.
 

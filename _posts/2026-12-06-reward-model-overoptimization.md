@@ -86,7 +86,7 @@ Goodhart's law, in this form, says the selected option is systematically worse t
 [Manheim & Garrabrant (2018)](https://arxiv.org/abs/1803.04585) distinguish four mechanisms behind that shortfall, and each has a compact formal description:
 
 - **Regressional.** The error is noise independent of the goal. Selecting on $$M$$ then selects partly on noise, and the goal regresses toward its mean: for Gaussian $$G$$ and $$\epsilon$$, $$\mathbb E[G \mid M = m] = k\,m$$ with $$k = \sigma_G^2/(\sigma_G^2 + \sigma_\epsilon^2) < 1$$.
-- **Extremal.** The relationship holds only over the range where it was observed, $$|M(x) - G(x)| \le \delta$$ for $$x \in S$$, but optimization moves the winner outside that range, $$x^\star \notin S$$, where nothing constrains the error.
+- **Extremal.** The relationship holds only over the range where it was observed, $$\lvert M(x) - G(x) \rvert \le \delta$$ for $$x \in S$$, but optimization moves the winner outside that range, $$x^\star \notin S$$, where nothing constrains the error.
 - **Causal.** Proxy and goal are correlated through a common cause, so observing a high $$M$$ predicts a high $$G$$, yet forcing $$M$$ up does not raise $$G$$: $$\mathbb E[G \mid M = m]$$ increases with $$m$$ while $$\mathbb E[G \mid \mathrm{do}(M = m)]$$ does not.
 - **Adversarial.** The option is chosen by an agent whose own objective $$U$$ differs from $$G$$ and who is rewarded through the metric, $$x^\star = \arg\max_x U(x)$$ subject to $$M(x) \ge \tau$$. The agent satisfies the threshold $$\tau$$ in whatever way is cheapest for itself.
 

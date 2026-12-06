@@ -1,4 +1,27 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd"> <html> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <style>
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee | Neelesh Gupta </title> <meta name="author" content="Neelesh Gupta"> <meta name="description" content="Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift."> <meta name="keywords" content="Neelesh Gupta, machine learning, computer vision, geometric deep learning, graph neural networks, AI for science, LLM memory"> <meta property="og:site_name" content="Neelesh Gupta"> <meta property="og:type" content="article"> <meta property="og:title" content="Neelesh Gupta | Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee"> <meta property="og:url" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/conformal-prediction-coverage-guarantee/"> <meta property="og:description" content="Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift."> <meta property="og:image" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/img/neelesh_iit_roorkee.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee"> <meta name="twitter:description" content="Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift."> <meta name="twitter:image" content="https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/img/neelesh_iit_roorkee.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Neelesh Gupta"
+        },
+        "url": "https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/conformal-prediction-coverage-guarantee/",
+        "@type": "BlogPosting",
+        "description": "Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift.",
+        "headline": "Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee",
+        
+        "sameAs": ["https://scholar.google.com/citations?user=JXLzjDsAAAAJ","https://github.com/Neelesh-Gupta","https://www.linkedin.com/in/neelesh-gupta-92b2bb2b5",null],
+        
+        "name": "Neelesh Gupta",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/neeleshgupta.github.io/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/neeleshgupta.github.io/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%A7%A0&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/neeleshgupta.github.io/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/conformal-prediction-coverage-guarantee/"> <script src="/neeleshgupta.github.io/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/neeleshgupta.github.io/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/neeleshgupta.github.io/"> <span class="font-weight-bold">Neelesh</span> Gupta </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/">About </a> </li> <li class="nav-item active"> <a class="nav-link" href="/neeleshgupta.github.io/blog/">Blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/publications/">Publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/projects/">Projects </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/repositories/">Repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/neeleshgupta.github.io/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link"><i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the Limits of Its Guarantee</h1> <p class="post-meta"> Created on December 06, 2026 </p> <p class="post-tags"> <a href="/neeleshgupta.github.io/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/neeleshgupta.github.io/blog/tag/conformal-prediction"> <i class="fa-solid fa-hashtag fa-sm"></i> conformal-prediction</a>   <a href="/neeleshgupta.github.io/blog/tag/uncertainty-quantification"> <i class="fa-solid fa-hashtag fa-sm"></i> uncertainty-quantification</a>   <a href="/neeleshgupta.github.io/blog/tag/calibration"> <i class="fa-solid fa-hashtag fa-sm"></i> calibration</a>   <a href="/neeleshgupta.github.io/blog/tag/coverage"> <i class="fa-solid fa-hashtag fa-sm"></i> coverage</a>   <a href="/neeleshgupta.github.io/blog/tag/pytorch"> <i class="fa-solid fa-hashtag fa-sm"></i> pytorch</a>   ·   <a href="/neeleshgupta.github.io/blog/category/machine-learning"> <i class="fa-solid fa-tag fa-sm"></i> machine-learning</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <style>
   /* This post only: fill the window and keep everything inside it, so nothing slides sideways. */
   @media (min-width: 576px) {
     .container[role="main"], .navbar .container, footer .container { max-width: calc(100vw - 32px); }
@@ -13,7 +36,7 @@
   @media (max-width: 575px) {
     .post-content mjx-container[display] { font-size: 90% !important; }
   }
-</style> </head> <body> <p>A classifier that reports 0.999 for its top label sounds certain, and it is tempting to read that number as a 99.9% chance of being right. Nothing in how the network was trained makes that reading valid. The small network studied in this post is 79.5% accurate on held-out data, yet it is more than 95% confident on 60% of its mistakes.</p> <p>Conformal prediction approaches the problem from the other direction. Instead of trusting the model’s probabilities, it measures how wrong the model tends to be on a few hundred held-out examples and turns that measurement into sets of labels, or intervals for regression, that contain the true answer at a chosen rate, here 90%. The model stays frozen, and the guarantee rests on a single assumption about the data, exchangeability, rather than on any particular distribution.</p> <p>The guarantee also comes with fine print, and this post covers both. It builds split conformal prediction from scratch around a deliberately overconfident network, proves why it works with a short rank argument, and then tests each caveat in code: the 90% is an average over calibration sets and over inputs, adaptive scores (APS for classification, CQR for regression) spread it more evenly across easy and hard cases, and under drift it fails unless an online correction such as ACI is added.</p> <p><em>Assumes: softmax and cross-entropy, training an MLP in PyTorch, empirical quantiles, basic probability. Tested with Python 3.11.9, torch 2.13.0 (CPU), numpy 2.3.3, scipy 1.16.2, scikit-learn 1.6.1 and matplotlib 3.10.8; all eight cells run on a laptop CPU in about 85 s.</em></p> <h2 id="the-0999-problem-softmax-confidence-is-not-a-probability-of-being-right">The 0.999 problem: softmax confidence is not a probability of being right</h2> <p>A small network trained on three overlapping classes will often report 0.99 or more for the wrong class on a point it misclassifies. The number sums to one with the others and looks like a probability, but nothing in training ties “0.99” to “right 99% of the time”. Two mechanisms push confidence that high.</p> <p><strong>Cross-entropy never stops rewarding bigger logits.</strong> For an input with label \(y\) and logit vector \(z\), the loss is</p> \[\ell(z, y) = -\log \frac{e^{z_y}}{\sum_j e^{z_j}} = \log\Big(1 + \sum_{j \ne y} e^{\,z_j - z_y}\Big).\] <p>If the network already ranks \(y\) first, then every \(z_j - z_y &lt; 0\). Multiplying all logits by \(c &gt; 1\) makes each exponent more negative, so \(\ell\) strictly falls toward 0 without ever reaching it. Scaling the final layer’s weights and bias multiplies every logit by the same factor, so once the model fits a training point, growing the weights keeps lowering the loss, and gradient descent follows that direction. The inflated scale carries over to the inputs the model gets wrong.</p> <p><strong>ReLU networks extrapolate linearly.</strong> A ReLU network is piecewise affine: it partitions the input space into polytopes and computes an affine function on each one. Along the ray \(c\,x\) from almost any point, for large \(c\) the input stays inside a single unbounded region where the logits grow linearly in \(c\), and the softmax tends to a one-hot vector. <a href="https://arxiv.org/abs/1812.05720" rel="external nofollow noopener" target="_blank">Hein, Andriushchenko and Bitterwolf (2019)</a> prove that, under a mild condition that holds almost always, a ReLU classifier becomes arbitrarily confident arbitrarily far from its training data.</p> <p>The standard repair is <strong>temperature scaling</strong> (<a href="https://arxiv.org/abs/1706.04599" rel="external nofollow noopener" target="_blank">Guo et al., 2017</a>): the logits are divided by one scalar \(T &gt; 0\), fitted by minimising negative log-likelihood on a validation set, giving \(\hat p(x) = \mathrm{softmax}(z(x)/T)\). It reduces the Expected Calibration Error</p> \[\mathrm{ECE} = \sum_{b=1}^{B} \frac{\lvert B_b \rvert}{N}\,\big\lvert\mathrm{acc}(B_b) - \mathrm{conf}(B_b)\big\rvert,\] <p>where the \(B_b\) are bins of the \(N\) predictions grouped by confidence, and \(\mathrm{acc}\) and \(\mathrm{conf}\) are a bin’s accuracy and mean confidence. ECE, however, is an average over bins. No value of it, however small, becomes a statement about the next input of the form “the true label is in this set with probability at least 90%”, and that is the statement this post is after.</p> <p>The first cell pins the environment and fixes \(\alpha = 0.1\), the miscoverage tolerated throughout, so the target coverage is \(1 - \alpha = 90\%\).</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="sh">"</span><span class="s">torch==2.13.0</span><span class="sh">"</span> <span class="sh">"</span><span class="s">numpy==2.3.3</span><span class="sh">"</span> <span class="sh">"</span><span class="s">scipy==1.16.2</span><span class="sh">"</span> <span class="sh">"</span><span class="s">matplotlib==3.10.8</span><span class="sh">"</span> <span class="sh">"</span><span class="s">scikit-learn==1.6.1</span><span class="sh">"</span>
+</style> <p>A classifier that reports 0.999 for its top label sounds certain, and it is tempting to read that number as a 99.9% chance of being right. Nothing in how the network was trained makes that reading valid. The small network studied in this post is 79.5% accurate on held-out data, yet it is more than 95% confident on 60% of its mistakes.</p> <p>Conformal prediction approaches the problem from the other direction. Instead of trusting the model’s probabilities, it measures how wrong the model tends to be on a few hundred held-out examples and turns that measurement into sets of labels, or intervals for regression, that contain the true answer at a chosen rate, here 90%. The model stays frozen, and the guarantee rests on a single assumption about the data, exchangeability, rather than on any particular distribution.</p> <p>The guarantee also comes with fine print, and this post covers both. It builds split conformal prediction from scratch around a deliberately overconfident network, proves why it works with a short rank argument, and then tests each caveat in code: the 90% is an average over calibration sets and over inputs, adaptive scores (APS for classification, CQR for regression) spread it more evenly across easy and hard cases, and under drift it fails unless an online correction such as ACI is added.</p> <p><em>Assumes: softmax and cross-entropy, training an MLP in PyTorch, empirical quantiles, basic probability. Tested with Python 3.11.9, torch 2.13.0 (CPU), numpy 2.3.3, scipy 1.16.2, scikit-learn 1.6.1 and matplotlib 3.10.8; all eight cells run on a laptop CPU in about 85 s.</em></p> <h2 id="the-0999-problem-softmax-confidence-is-not-a-probability-of-being-right">The 0.999 problem: softmax confidence is not a probability of being right</h2> <p>A small network trained on three overlapping classes will often report 0.99 or more for the wrong class on a point it misclassifies. The number sums to one with the others and looks like a probability, but nothing in training ties “0.99” to “right 99% of the time”. Two mechanisms push confidence that high.</p> <p><strong>Cross-entropy never stops rewarding bigger logits.</strong> For an input with label \(y\) and logit vector \(z\), the loss is</p> \[\ell(z, y) = -\log \frac{e^{z_y}}{\sum_j e^{z_j}} = \log\Big(1 + \sum_{j \ne y} e^{\,z_j - z_y}\Big).\] <p>If the network already ranks \(y\) first, then every \(z_j - z_y &lt; 0\). Multiplying all logits by \(c &gt; 1\) makes each exponent more negative, so \(\ell\) strictly falls toward 0 without ever reaching it. Scaling the final layer’s weights and bias multiplies every logit by the same factor, so once the model fits a training point, growing the weights keeps lowering the loss, and gradient descent follows that direction. The inflated scale carries over to the inputs the model gets wrong.</p> <p><strong>ReLU networks extrapolate linearly.</strong> A ReLU network is piecewise affine: it partitions the input space into polytopes and computes an affine function on each one. Along the ray \(c\,x\) from almost any point, for large \(c\) the input stays inside a single unbounded region where the logits grow linearly in \(c\), and the softmax tends to a one-hot vector. <a href="https://arxiv.org/abs/1812.05720" rel="external nofollow noopener" target="_blank">Hein, Andriushchenko and Bitterwolf (2019)</a> prove that, under a mild condition that holds almost always, a ReLU classifier becomes arbitrarily confident arbitrarily far from its training data.</p> <p>The standard repair is <strong>temperature scaling</strong> (<a href="https://arxiv.org/abs/1706.04599" rel="external nofollow noopener" target="_blank">Guo et al., 2017</a>): the logits are divided by one scalar \(T &gt; 0\), fitted by minimising negative log-likelihood on a validation set, giving \(\hat p(x) = \mathrm{softmax}(z(x)/T)\). It reduces the Expected Calibration Error</p> \[\mathrm{ECE} = \sum_{b=1}^{B} \frac{\lvert B_b \rvert}{N}\,\big\lvert\mathrm{acc}(B_b) - \mathrm{conf}(B_b)\big\rvert,\] <p>where the \(B_b\) are bins of the \(N\) predictions grouped by confidence, and \(\mathrm{acc}\) and \(\mathrm{conf}\) are a bin’s accuracy and mean confidence. ECE, however, is an average over bins. No value of it, however small, becomes a statement about the next input of the form “the true label is in this set with probability at least 90%”, and that is the statement this post is after.</p> <p>The first cell pins the environment and fixes \(\alpha = 0.1\), the miscoverage tolerated throughout, so the target coverage is \(1 - \alpha = 90\%\).</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="sh">"</span><span class="s">torch==2.13.0</span><span class="sh">"</span> <span class="sh">"</span><span class="s">numpy==2.3.3</span><span class="sh">"</span> <span class="sh">"</span><span class="s">scipy==1.16.2</span><span class="sh">"</span> <span class="sh">"</span><span class="s">matplotlib==3.10.8</span><span class="sh">"</span> <span class="sh">"</span><span class="s">scikit-learn==1.6.1</span><span class="sh">"</span>
 <span class="kn">import</span> <span class="n">math</span>
 
 <span class="kn">import</span> <span class="n">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
@@ -332,4 +355,568 @@ coverage after settling (t &gt;= 400)  : static 0.740 | ACI 0.897
 alpha_t: start 0.100, mean over t &gt;= 400 0.0229, min -0.0040
 infinite ACI intervals: 10 of 1000
 ACI long-run |mean err - alpha| = 0.0070 &lt;= bound 0.0910: True
-</code></pre></div></div> <p><img src="/neeleshgupta.github.io/assets/blog/conformal-prediction-coverage-guarantee/cell-08-out-1.png" alt="Output of cell 8" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>Top: coverage over the most recent 50 steps for both methods, with the 90% target dashed. After the drift at t = 200, the fixed method (orange) stays well below target, while ACI (blue) recovers within roughly a hundred steps and then fluctuates around 90%. Bottom: ACI’s working level α_t, which drops sharply after the drift so that its intervals widen.</em></p> <p>Before the drift both methods cover about 90% (0.915 static, 0.900 ACI). Once the noise doubles, the static interval is too narrow and stays that way, covering 0.740 from \(t = 400\) onward. ACI’s \(\alpha_t\) falls to an average of 0.0229 after \(t = 400\), which means it now requests the 97.7th percentile of the frozen residuals instead of the 90th, and its coverage returns to 0.897. On 10 steps \(\alpha_t\) dipped below \(1/(n+1)\) (its minimum was −0.0040) and ACI returned an infinite interval, the honest answer when no calibration residual is large enough. The long-run miss gap is 0.0070, well inside the bound of 0.0910.</p> <p>The plot also shows where the guarantee stops. ACI’s 50-step rolling coverage keeps fluctuating around 0.90 and dips to roughly 0.85 at times, because the bound concerns the long-run average rather than any window. A larger \(\gamma\) reacts faster to drift but makes \(\alpha_t\), and with it the interval width, noisier.</p> <h2 id="where-this-shows-up-safety-margins-and-conformal-factuality">Where this shows up: safety margins and conformal factuality</h2> <p><strong>Safety margins for planning.</strong> <a href="https://arxiv.org/abs/2210.10254" rel="external nofollow noopener" target="_blank">Lindemann et al. (2023)</a> calibrate the errors of a learned trajectory predictor with conformal prediction, producing regions that contain the true future positions of dynamic agents, such as pedestrians, with probability at least \(1 - \alpha\), and feed those regions to a model predictive controller as constraints. The resulting probabilistic safety guarantee does not require an accurate predictor. It requires calibration data that is exchangeable with deployment, an assumption that deserves scrutiny once the robot’s own actions begin to change how the pedestrians move.</p> <p><strong>Factuality for language models.</strong> <a href="https://arxiv.org/abs/2402.10978" rel="external nofollow noopener" target="_blank">Mohri &amp; Hashimoto (2024)</a> split a language model’s answer into individual claims, score the reliability of each, and drop those below a conformally calibrated threshold, so that with probability at least \(1 - \alpha\) every surviving claim is correct. The price is a less specific answer; the recipe is still score, calibrate, threshold.</p> <h2 id="where-the-field-is-now">Where the field is now</h2> <p>Each piece of fine print above has an active line of research behind it.</p> <p><strong>Losses other than miscoverage.</strong> <a href="https://arxiv.org/abs/2208.02814" rel="external nofollow noopener" target="_blank">Conformal risk control</a> (Angelopoulos et al., 2022) bounds the expected value of any bounded monotone loss, such as the false negative rate of a segmentation mask. It is the appropriate tool when the quantity of interest is the error rate on the inputs that are acted on, as in the routing example.</p> <p><strong>Achievable conditional coverage.</strong> <a href="https://arxiv.org/abs/2305.12616" rel="external nofollow noopener" target="_blank">Gibbs, Cherian &amp; Candès (2023)</a> give guarantees that hold simultaneously over a user-chosen class of subgroups or covariate shifts, a middle ground between marginal and fully conditional coverage. <a href="https://arxiv.org/abs/2406.09714" rel="external nofollow noopener" target="_blank">Cherian, Gibbs &amp; Candès (2024)</a> apply this to LLM claim filtering, so that the guarantee adapts to the prompt and fewer correct claims are discarded.</p> <p><strong>Online methods beyond ACI.</strong> <a href="https://arxiv.org/abs/2307.16895" rel="external nofollow noopener" target="_blank">Conformal PID control</a> (Angelopoulos, Candès &amp; Tibshirani, 2023) adds integral and forecasting terms to ACI’s update so that the threshold anticipates trends. <a href="https://arxiv.org/abs/2501.08330" rel="external nofollow noopener" target="_blank">Angelopoulos, Jordan &amp; Tibshirani (2025)</a> study gradient equilibrium, the property that the average gradient along a sequence of online iterates converges to zero, show that gradient descent with a constant step size achieves it, and use it to calibrate predicted quantiles under distribution shift. ACI’s long-run coverage is an instance of the same mechanism.</p> <p><strong>What the guarantee means.</strong> <a href="https://arxiv.org/abs/2502.13228" rel="external nofollow noopener" target="_blank">Snell &amp; Griffiths (2025)</a> recast conformal prediction as Bayesian quadrature, which gives a richer picture of the range of losses likely to be observed at test time than a single bound on the expected loss. This addresses the same concern as fine print #1.</p> <p>For a complete treatment of the theory, <a href="https://arxiv.org/abs/2411.11824" rel="external nofollow noopener" target="_blank">Angelopoulos, Barber &amp; Bates (2024)</a>, <em>Theoretical Foundations of Conformal Prediction</em>, covers it at book length.</p> <h2 id="what-conformal-prediction-is-not">What conformal prediction is not</h2> <p>Each limitation below appeared in a cell’s output.</p> <ul> <li>It calibrates nothing. Conformal returns sets and leaves \(\hat p\) unchanged; cell 3’s probabilities were still six times too sharp afterwards.</li> <li>Its coverage is not per input. Hard spiral points received 82.5% coverage under \(1 - \hat p\) and 84.6% under APS (cell 5), and the loud regression region received 71.5% from the constant band (cell 7).</li> <li>The bound says nothing about a particular calibration split: 45.8% of single draws came in below 0.90 (cell 4).</li> <li>It does not flag out-of-distribution inputs. APS returned sets of about one label in the empty corners of the plane (cell 5).</li> <li>Drift breaks it unless an online correction is added. Static coverage fell to 0.740 when the noise doubled (cell 8).</li> <li>Singletons can still be wrong: auto-executed inputs had a 14.1% error rate (cell 6).</li> </ul> <p><img src="/neeleshgupta.github.io/assets/blog/conformal-prediction-coverage-guarantee/guarantee-fine-print.png" alt="Concept map of split conformal's guarantee: what it gives (any frozen model, finite-sample, distribution-free, exchangeability only), what it does not give with the cell that shows each gap, and the partial fixes (APS/CQR, larger n, weighted conformal, ACI) that address some of them." class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>The map summarises the post. The green column lists what split conformal guarantees, the red column lists what it does not guarantee, each with the cell that demonstrated the gap, and the blue column lists the partial fixes and the gap each one addresses.</em></p> <h2 id="conclusion">Conclusion</h2> <p>A softmax probability describes how the model scored one input; it does not say how often the model is right. Split conformal prediction closes that gap with very little machinery: a nonconformity score, a few hundred held-out examples and one quantile, wrapped around a model that is never retrained. The rank argument guarantees coverage of at least \(1 - \alpha\) for any model and any data distribution, provided the data are exchangeable. On the spiral classifier, whose logits were six times too large and which was over 95% confident on 60% of its mistakes, it delivered 90.8% coverage with 1.376 labels per set on average.</p> <p>The guarantee holds on average over calibration draws and over inputs, and only while deployment data stay exchangeable with the calibration set. Adaptive scores such as APS and CQR spread coverage more evenly across easy and hard inputs, larger calibration sets narrow the spread between deployments, and online corrections such as ACI restore long-run coverage under drift; none of them turns the guarantee into a per-input promise. In practice, that suggests treating set size as the uncertainty signal, checking coverage on held-out data before relying on it, monitoring it after deployment, and choosing \(\alpha\) by weighing the cost of a missed answer against the cost of a larger set or a human review.</p> <h2 id="further-reading">Further reading</h2> <ul> <li> <a href="https://arxiv.org/abs/2107.07511" rel="external nofollow noopener" target="_blank">Angelopoulos &amp; Bates, <em>A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</em></a>: the most accessible starting point. Short and code-first, it covers APS, CQR and the distribution of coverage.</li> <li> <a href="https://arxiv.org/abs/1604.04173" rel="external nofollow noopener" target="_blank">Lei, G’Sell, Rinaldo, Tibshirani &amp; Wasserman, <em>Distribution-Free Predictive Inference for Regression</em></a>: the split-conformal method for regression and its finite-sample proofs.</li> <li> <a href="https://arxiv.org/abs/2006.02544" rel="external nofollow noopener" target="_blank">Romano, Sesia &amp; Candès, <em>Classification with Valid and Adaptive Coverage</em></a> and <a href="https://arxiv.org/abs/2009.14193" rel="external nofollow noopener" target="_blank">Angelopoulos et al., <em>Uncertainty Sets for Image Classifiers using Conformal Prediction</em></a>: APS and RAPS, with ImageNet-scale experiments.</li> <li> <a href="https://arxiv.org/abs/1905.03222" rel="external nofollow noopener" target="_blank">Romano, Patterson &amp; Candès, <em>Conformalized Quantile Regression</em></a>: CQR, with the pinball-loss setup used in cell 7.</li> <li> <a href="https://arxiv.org/abs/2106.00170" rel="external nofollow noopener" target="_blank">Gibbs &amp; Candès, <em>Adaptive Conformal Inference Under Distribution Shift</em></a> and <a href="https://arxiv.org/abs/1904.06019" rel="external nofollow noopener" target="_blank">Tibshirani, Barber, Candès &amp; Ramdas, <em>Conformal Prediction Under Covariate Shift</em></a>: the two responses to fine print #3.</li> <li> <a href="https://arxiv.org/abs/1209.2673" rel="external nofollow noopener" target="_blank">Vovk, <em>Conditional validity of inductive conformal predictors</em></a> and <a href="https://arxiv.org/abs/1903.04684" rel="external nofollow noopener" target="_blank">Barber, Candès, Ramdas &amp; Tibshirani, <em>The limits of distribution-free conditional predictive inference</em></a>: why fine prints #1 and #2 are limits of the setting that no amount of engineering removes.</li> <li> <a href="https://arxiv.org/abs/2411.11824" rel="external nofollow noopener" target="_blank">Angelopoulos, Barber &amp; Bates, <em>Theoretical Foundations of Conformal Prediction</em></a>: the reference text once the introductory guide has done its job.</li> </ul> </body> </html>
+</code></pre></div></div> <p><img src="/neeleshgupta.github.io/assets/blog/conformal-prediction-coverage-guarantee/cell-08-out-1.png" alt="Output of cell 8" class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>Top: coverage over the most recent 50 steps for both methods, with the 90% target dashed. After the drift at t = 200, the fixed method (orange) stays well below target, while ACI (blue) recovers within roughly a hundred steps and then fluctuates around 90%. Bottom: ACI’s working level α_t, which drops sharply after the drift so that its intervals widen.</em></p> <p>Before the drift both methods cover about 90% (0.915 static, 0.900 ACI). Once the noise doubles, the static interval is too narrow and stays that way, covering 0.740 from \(t = 400\) onward. ACI’s \(\alpha_t\) falls to an average of 0.0229 after \(t = 400\), which means it now requests the 97.7th percentile of the frozen residuals instead of the 90th, and its coverage returns to 0.897. On 10 steps \(\alpha_t\) dipped below \(1/(n+1)\) (its minimum was −0.0040) and ACI returned an infinite interval, the honest answer when no calibration residual is large enough. The long-run miss gap is 0.0070, well inside the bound of 0.0910.</p> <p>The plot also shows where the guarantee stops. ACI’s 50-step rolling coverage keeps fluctuating around 0.90 and dips to roughly 0.85 at times, because the bound concerns the long-run average rather than any window. A larger \(\gamma\) reacts faster to drift but makes \(\alpha_t\), and with it the interval width, noisier.</p> <h2 id="where-this-shows-up-safety-margins-and-conformal-factuality">Where this shows up: safety margins and conformal factuality</h2> <p><strong>Safety margins for planning.</strong> <a href="https://arxiv.org/abs/2210.10254" rel="external nofollow noopener" target="_blank">Lindemann et al. (2023)</a> calibrate the errors of a learned trajectory predictor with conformal prediction, producing regions that contain the true future positions of dynamic agents, such as pedestrians, with probability at least \(1 - \alpha\), and feed those regions to a model predictive controller as constraints. The resulting probabilistic safety guarantee does not require an accurate predictor. It requires calibration data that is exchangeable with deployment, an assumption that deserves scrutiny once the robot’s own actions begin to change how the pedestrians move.</p> <p><strong>Factuality for language models.</strong> <a href="https://arxiv.org/abs/2402.10978" rel="external nofollow noopener" target="_blank">Mohri &amp; Hashimoto (2024)</a> split a language model’s answer into individual claims, score the reliability of each, and drop those below a conformally calibrated threshold, so that with probability at least \(1 - \alpha\) every surviving claim is correct. The price is a less specific answer; the recipe is still score, calibrate, threshold.</p> <h2 id="where-the-field-is-now">Where the field is now</h2> <p>Each piece of fine print above has an active line of research behind it.</p> <p><strong>Losses other than miscoverage.</strong> <a href="https://arxiv.org/abs/2208.02814" rel="external nofollow noopener" target="_blank">Conformal risk control</a> (Angelopoulos et al., 2022) bounds the expected value of any bounded monotone loss, such as the false negative rate of a segmentation mask. It is the appropriate tool when the quantity of interest is the error rate on the inputs that are acted on, as in the routing example.</p> <p><strong>Achievable conditional coverage.</strong> <a href="https://arxiv.org/abs/2305.12616" rel="external nofollow noopener" target="_blank">Gibbs, Cherian &amp; Candès (2023)</a> give guarantees that hold simultaneously over a user-chosen class of subgroups or covariate shifts, a middle ground between marginal and fully conditional coverage. <a href="https://arxiv.org/abs/2406.09714" rel="external nofollow noopener" target="_blank">Cherian, Gibbs &amp; Candès (2024)</a> apply this to LLM claim filtering, so that the guarantee adapts to the prompt and fewer correct claims are discarded.</p> <p><strong>Online methods beyond ACI.</strong> <a href="https://arxiv.org/abs/2307.16895" rel="external nofollow noopener" target="_blank">Conformal PID control</a> (Angelopoulos, Candès &amp; Tibshirani, 2023) adds integral and forecasting terms to ACI’s update so that the threshold anticipates trends. <a href="https://arxiv.org/abs/2501.08330" rel="external nofollow noopener" target="_blank">Angelopoulos, Jordan &amp; Tibshirani (2025)</a> study gradient equilibrium, the property that the average gradient along a sequence of online iterates converges to zero, show that gradient descent with a constant step size achieves it, and use it to calibrate predicted quantiles under distribution shift. ACI’s long-run coverage is an instance of the same mechanism.</p> <p><strong>What the guarantee means.</strong> <a href="https://arxiv.org/abs/2502.13228" rel="external nofollow noopener" target="_blank">Snell &amp; Griffiths (2025)</a> recast conformal prediction as Bayesian quadrature, which gives a richer picture of the range of losses likely to be observed at test time than a single bound on the expected loss. This addresses the same concern as fine print #1.</p> <p>For a complete treatment of the theory, <a href="https://arxiv.org/abs/2411.11824" rel="external nofollow noopener" target="_blank">Angelopoulos, Barber &amp; Bates (2024)</a>, <em>Theoretical Foundations of Conformal Prediction</em>, covers it at book length.</p> <h2 id="what-conformal-prediction-is-not">What conformal prediction is not</h2> <p>Each limitation below appeared in a cell’s output.</p> <ul> <li>It calibrates nothing. Conformal returns sets and leaves \(\hat p\) unchanged; cell 3’s probabilities were still six times too sharp afterwards.</li> <li>Its coverage is not per input. Hard spiral points received 82.5% coverage under \(1 - \hat p\) and 84.6% under APS (cell 5), and the loud regression region received 71.5% from the constant band (cell 7).</li> <li>The bound says nothing about a particular calibration split: 45.8% of single draws came in below 0.90 (cell 4).</li> <li>It does not flag out-of-distribution inputs. APS returned sets of about one label in the empty corners of the plane (cell 5).</li> <li>Drift breaks it unless an online correction is added. Static coverage fell to 0.740 when the noise doubled (cell 8).</li> <li>Singletons can still be wrong: auto-executed inputs had a 14.1% error rate (cell 6).</li> </ul> <p><img src="/neeleshgupta.github.io/assets/blog/conformal-prediction-coverage-guarantee/guarantee-fine-print.png" alt="Concept map of split conformal's guarantee: what it gives (any frozen model, finite-sample, distribution-free, exchangeability only), what it does not give with the cell that shows each gap, and the partial fixes (APS/CQR, larger n, weighted conformal, ACI) that address some of them." class="img-fluid rounded z-depth-1" style="max-width: 100%; height: auto; display: block; margin: 1rem auto;" data-zoomable="true"></p> <p><em>The map summarises the post. The green column lists what split conformal guarantees, the red column lists what it does not guarantee, each with the cell that demonstrated the gap, and the blue column lists the partial fixes and the gap each one addresses.</em></p> <h2 id="conclusion">Conclusion</h2> <p>A softmax probability describes how the model scored one input; it does not say how often the model is right. Split conformal prediction closes that gap with very little machinery: a nonconformity score, a few hundred held-out examples and one quantile, wrapped around a model that is never retrained. The rank argument guarantees coverage of at least \(1 - \alpha\) for any model and any data distribution, provided the data are exchangeable. On the spiral classifier, whose logits were six times too large and which was over 95% confident on 60% of its mistakes, it delivered 90.8% coverage with 1.376 labels per set on average.</p> <p>The guarantee holds on average over calibration draws and over inputs, and only while deployment data stay exchangeable with the calibration set. Adaptive scores such as APS and CQR spread coverage more evenly across easy and hard inputs, larger calibration sets narrow the spread between deployments, and online corrections such as ACI restore long-run coverage under drift; none of them turns the guarantee into a per-input promise. In practice, that suggests treating set size as the uncertainty signal, checking coverage on held-out data before relying on it, monitoring it after deployment, and choosing \(\alpha\) by weighing the cost of a missed answer against the cost of a larger set or a human review.</p> <h2 id="further-reading">Further reading</h2> <ul> <li> <a href="https://arxiv.org/abs/2107.07511" rel="external nofollow noopener" target="_blank">Angelopoulos &amp; Bates, <em>A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</em></a>: the most accessible starting point. Short and code-first, it covers APS, CQR and the distribution of coverage.</li> <li> <a href="https://arxiv.org/abs/1604.04173" rel="external nofollow noopener" target="_blank">Lei, G’Sell, Rinaldo, Tibshirani &amp; Wasserman, <em>Distribution-Free Predictive Inference for Regression</em></a>: the split-conformal method for regression and its finite-sample proofs.</li> <li> <a href="https://arxiv.org/abs/2006.02544" rel="external nofollow noopener" target="_blank">Romano, Sesia &amp; Candès, <em>Classification with Valid and Adaptive Coverage</em></a> and <a href="https://arxiv.org/abs/2009.14193" rel="external nofollow noopener" target="_blank">Angelopoulos et al., <em>Uncertainty Sets for Image Classifiers using Conformal Prediction</em></a>: APS and RAPS, with ImageNet-scale experiments.</li> <li> <a href="https://arxiv.org/abs/1905.03222" rel="external nofollow noopener" target="_blank">Romano, Patterson &amp; Candès, <em>Conformalized Quantile Regression</em></a>: CQR, with the pinball-loss setup used in cell 7.</li> <li> <a href="https://arxiv.org/abs/2106.00170" rel="external nofollow noopener" target="_blank">Gibbs &amp; Candès, <em>Adaptive Conformal Inference Under Distribution Shift</em></a> and <a href="https://arxiv.org/abs/1904.06019" rel="external nofollow noopener" target="_blank">Tibshirani, Barber, Candès &amp; Ramdas, <em>Conformal Prediction Under Covariate Shift</em></a>: the two responses to fine print #3.</li> <li> <a href="https://arxiv.org/abs/1209.2673" rel="external nofollow noopener" target="_blank">Vovk, <em>Conditional validity of inductive conformal predictors</em></a> and <a href="https://arxiv.org/abs/1903.04684" rel="external nofollow noopener" target="_blank">Barber, Candès, Ramdas &amp; Tibshirani, <em>The limits of distribution-free conditional predictive inference</em></a>: why fine prints #1 and #2 are limits of the setting that no amount of engineering removes.</li> <li> <a href="https://arxiv.org/abs/2411.11824" rel="external nofollow noopener" target="_blank">Angelopoulos, Barber &amp; Bates, <em>Theoretical Foundations of Conformal Prediction</em></a>: the reference text once the introductory guide has done its job.</li> </ul> </div> </article> </div> </div> </div> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/neeleshgupta.github.io/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/neeleshgupta.github.io/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/neeleshgupta.github.io/assets/al_math/js/mathjax-setup.js"></script> <script src="/neeleshgupta.github.io/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/neeleshgupta.github.io/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/neeleshgupta.github.io/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/neeleshgupta.github.io/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/neeleshgupta.github.io/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/neeleshgupta.github.io/assets/al_img_tools/js/zoom.js"></script> <script defer src="/neeleshgupta.github.io/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/neeleshgupta.github.io/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/neeleshgupta.github.io/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "About",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/neeleshgupta.github.io/";
+    },
+  },{id: "nav-blog",
+          title: "Blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/blog/";
+          },
+        },{id: "nav-publications",
+          title: "Publications",
+          description: "publications in reverse chronological order. see also Google Scholar.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/publications/";
+          },
+        },{id: "nav-projects",
+          title: "Projects",
+          description: "research and engineering work, from cryo-ET segmentation to power-grid learning.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/projects/";
+          },
+        },{id: "nav-repositories",
+          title: "Repositories",
+          description: "selected code from my GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the PDF version with the icon on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/neeleshgupta.github.io/cv/";
+          },
+        },{id: "post-why-99-softmax-confidence-is-often-a-lie-conformal-prediction-39-s-guarantee-and-the-limits-of-its-guarantee",
+        
+          title: "Why 99% Softmax Confidence Is often a Lie: Conformal Prediction's Guarantee, and the...",
+        
+        description: "Why a 0.99 softmax score is not a 99% chance of being right, how split conformal prediction turns a few hundred held-out examples into label sets with a finite-sample coverage guarantee, and where that guarantee stops, across calibration draws, hard inputs and drift.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/conformal-prediction-coverage-guarantee/";
+          
+        },
+      },{id: "post-why-uniform-pixel-grids-don-39-t-scale-the-logic-behind-foveation-and-active-perception",
+        
+          title: "Why uniform pixel grids don't scale: The logic behind Foveation and Active Perception...",
+        
+        description: "Why a ViT's compute explodes with image size, why sampling detail only where you look grows logarithmically instead of quadratically, and how a two-glance foveated classifier learns where to look with supervision, REINFORCE and expected information gain, with runnable code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/foveation-active-perception/";
+          
+        },
+      },{id: "post-forgetting-is-a-geometry-problem-fisher-information-null-spaces-and-the-price-of-remembering",
+        
+          title: "Forgetting Is a Geometry Problem: Fisher Information, Null Spaces and the Price of...",
+        
+        description: "Why a network forgets an old task when it learns a new one, how the Fisher information shows that the old task depends on very few weight directions, and how EWC, Fisher projection and null-space projection protect it at a measurable cost, with runnable code on MNIST.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/fisher-geometry-forgetting/";
+          
+        },
+      },{id: "post-why-frontier-labs-deliberately-violate-chinchilla-the-lifecycle-economics-of-overtraining",
+        
+          title: "Why frontier labs deliberately violate Chinchilla: the lifecycle economics of overtraining",
+        
+        description: "Why counting lifetime serving cost moves the optimal language model toward smaller models trained far beyond Chinchilla's 20 tokens per parameter, with the derivation, runnable code and the limits of overtraining.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/chinchilla-overtraining-economics/";
+          
+        },
+      },{id: "post-why-optimizing-a-99-accurate-reward-model-breaks-your-policy-the-geometry-and-scaling-math-of-reward-overoptimization",
+        
+          title: "Why Optimizing a 99%-Accurate Reward Model Breaks Your Policy: The Geometry and Scaling...",
+        
+        description: "Why optimizing a learned reward model is a search for its errors, how true reward rises and then falls as Best-of-n and RL move a policy away from its start, why a KL penalty mostly chooses where training stops, and what actually raises the peak, with runnable code in a 2D toy.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/reward-model-overoptimization/";
+          
+        },
+      },{id: "post-why-averaging-two-neural-networks-fails-and-how-git-re-basin-and-repair-fix-it",
+        
+          title: "Why Averaging Two Neural Networks Fails, and How Git Re-Basin and REPAIR Fix...",
+        
+        description: "Why averaging the weights of two independently trained networks fails, how permutation symmetry and variance collapse explain it, and how Git Re-Basin weight matching and REPAIR close the gap, with runnable PyTorch code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/model-merging-rebasin-repair/";
+          
+        },
+      },{id: "post-why-deleting-duplicates-makes-llms-smarter-the-probability-math-of-minhash-lsh",
+        
+          title: "Why Deleting Duplicates Makes LLMs Smarter: The Probability Math of MinHash LSH",
+        
+        description: "Why skewed repetition hurts LLM training, how MinHash and LSH banding find near-duplicates in linear time, and a runnable NumPy implementation checked against the exact answer.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/minhash-lsh-deduplication/";
+          
+        },
+      },{id: "post-why-neural-networks-only-seem-to-snap-from-memorization-to-understanding-the-fourier-math-of-grokking",
+        
+          title: "Why Neural Networks Only Seem to Snap From Memorization to Understanding: The Fourier...",
+        
+        description: "How a small Transformer learns modular addition with a set of Fourier clocks, why weight decay makes training switch from memorization to that circuit, and why validation accuracy reveals the change only at the very end.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/grokking-fourier-math/";
+          
+        },
+      },{id: "post-why-millions-of-fuzzy-ellipsoids-beat-neural-ray-marching-the-linear-algebra-and-gpu-systems-of-3d-gaussian-splatting",
+        
+          title: "Why millions of fuzzy ellipsoids beat neural ray-marching: the linear algebra and GPU...",
+        
+        description: "How 3D Gaussian Splatting replaces NeRF's ray-marching with explicit ellipsoids: a covariance that stays valid under gradient descent, the EWA projection and where it breaks, differentiable alpha blending, adaptive density control and the GPU tile rasteriser, checked with small runnable experiments.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/3d-gaussian-splatting-explained/";
+          
+        },
+      },{id: "post-zero-loss-zero-learning-how-jepa-world-models-collapse-and-how-geometry-prevents-it",
+        
+          title: "Zero Loss, Zero Learning: How JEPA World Models Collapse, and How Geometry Prevents...",
+        
+        description: "Why pixel world models predict a blurred average future, why latent prediction (JEPA) can collapse to a constant, and how VICReg's variance and covariance terms prevent it while an EMA target alone did not in a small toy world, with runnable code and a latent CEM planner.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/jepa-representation-collapse/";
+          
+        },
+      },{id: "post-why-neural-networks-break-conservation-of-energy-hamiltonian-networks-and-symplectic-integrators-build-it-in-twice",
+        
+          title: "Why Neural Networks Break Conservation of Energy: Hamiltonian Networks and Symplectic Integrators Build...",
+        
+        description: "Why a pendulum model with a near-perfect training fit still gains energy in long rollouts, and how Hamiltonian neural networks and symplectic integrators build conservation in twice, from phase space to a Port-Hamiltonian network with friction.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/hamiltonian-networks-symplectic-integrators/";
+          
+        },
+      },{id: "post-how-llms-pack-10-000-concepts-into-512-dimensions-the-geometry-of-superposition-and-sparse-autoencoders",
+        
+          title: "How LLMs Pack 10,000 Concepts Into 512 Dimensions: The Geometry of Superposition and...",
+        
+        description: "How a toy network fits five features into two dimensions, why a ReLU makes negative interference free, and how sparse autoencoders undo superposition, including the systematic shrinkage an L1 penalty adds and how TopK avoids it, with runnable code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/superposition-sparse-autoencoders/";
+          
+        },
+      },{id: "post-why-standard-mlps-blur-out-sharp-details-how-fourier-features-trade-blur-for-false-detail",
+        
+          title: "Why Standard MLPs Blur Out Sharp Details: How Fourier Features Trade Blur for...",
+        
+        description: "Why coordinate MLPs learn coarse structure long before sharp edges, how the neural tangent kernel explains it, and how the sigma of random Fourier features trades blur for false detail, from image fitting to multi-scale PINNs.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/mlps-blur-sharp-details/";
+          
+        },
+      },{id: "post-the-sensor-that-doesn-39-t-exist-how-a-digital-twin-estimates-wear-its-sensors-can-39-t-measure",
+        
+          title: "The Sensor That Doesn't Exist: How a Digital Twin Estimates Wear Its Sensors...",
+        
+        description: "How a digital twin of a heated metal rod estimates wear that its three temperature sensors cannot measure, and what neural operators add, with fair speed tests against classical solvers.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/digital-twin-wear-estimation/";
+          
+        },
+      },{id: "post-when-gaussian-noise-breaks-rotations-spheres-and-molecules-diffusion-on-curved-spaces",
+        
+          title: "When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces",
+        
+        description: "Why plain Gaussian noise breaks data on spheres and rotations, why projecting it back works for tiny steps but not one big jump, and how to diffuse on curved spaces instead.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/";
+          
+        },
+      },{id: "post-when-thinking-longer-beats-training-bigger-the-economics-of-test-time-compute",
+        
+          title: "When Thinking Longer Beats Training Bigger: The Economics of Test-Time Compute",
+        
+        description: "When a small model with many tries beats a bigger model with one, told through how many tries it needs, how many it can afford, and whether anything can spot the right answer.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/test-time-compute-economics/";
+          
+        },
+      },{id: "post-if-training-ai-on-ai-generated-data-causes-model-collapse-why-is-every-frontier-lab-doing-it",
+        
+          title: "If Training AI on AI-Generated Data Causes Model Collapse, Why Is Every Frontier...",
+        
+        description: "Why training a model on its own output collapses, why a verifier alone still collapses onto correct but identical answers, and what keeping old data changes, shown with bell curves, short derivations and a simulation that gives new results on every run.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/model-collapse-synthetic-data/";
+          
+        },
+      },{id: "post-why-adding-more-gpus-can-make-training-slower-the-communication-roofline-of-3d-parallelism",
+        
+          title: "Why Adding More GPUs Can Make Training Slower: The Communication Roofline of 3D...",
+        
+        description: "Why stretching tensor parallelism across two 8-GPU H100 nodes buys almost nothing while data or pipeline parallelism nearly doubles throughput, worked out with an alpha-beta cost model, ring collectives, a communication roofline, a pipeline-bubble simulator and a step-time model.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/communication-roofline-3d-parallelism/";
+          
+        },
+      },{id: "post-why-forcing-an-llm-to-output-valid-json-can-secretly-make-it-dumber",
+        
+          title: "Why Forcing an LLM to Output Valid JSON Can Secretly Make It Dumber...",
+        
+        description: "Why constrained decoding guarantees valid JSON but can cost reasoning accuracy, traced through a 30-line logit mask, the geometry of renormalisation, field order on a real model and the local-vs-global gap, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/strict-json-dumber/";
+          
+        },
+      },{id: "post-a-1m-token-context-window-isn-39-t-1m-tokens-of-memory-the-ln-n-tax-of-softmax-attention",
+        
+          title: "A 1M-token context window isn't 1M tokens of memory: the ln N tax...",
+        
+        description: "Why softmax attention needs ln N more logit margin to keep its focus on the one relevant token, why needle-in-a-haystack tests hide the cost, and what log-N scaling can and can't fix.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/softmax-attention-dilution/";
+          
+        },
+      },{id: "post-straight-lines-are-a-choice-how-decoders-bend-latent-space-and-how-flow-matching-straightens-it",
+        
+          title: "Straight lines are a choice: how decoders bend latent space, and how flow...",
+        
+        description: "Why equal steps in a latent space aren't equal steps in the data, how the decoder's own pull-back metric and a rubber-band geodesic fix that until a hole or a blurry decoder offers a shortcut, and how flow matching trains the straight line instead, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/straight-lines-are-a-choice/";
+          
+        },
+      },{id: "post-the-high-dimensional-soap-bubble-why-straight-lines-break-inside-latent-space",
+        
+          title: "The high-dimensional soap bubble: why straight lines break inside latent space",
+        
+        description: "Why high-dimensional Gaussian samples live on a thin shell, why a straight line between two of them cuts through the empty core and even climbs in likelihood, and why a small VAE barely notices while Stable Diffusion turns the midpoint into static, with every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/high-dimensional-soap-bubble/";
+          
+        },
+      },{id: "post-averaging-pixels-makes-a-ghost-averaging-latents-makes-a-hybrid-until-it-doesn-39-t",
+        
+          title: "Averaging pixels makes a ghost. Averaging latents makes a hybrid, until it doesn't....",
+        
+        description: "Why averaging pixels leaves the data, why an autoencoder's latent space has holes, and how a VAE's noise balls and KL term fill them, with the ELBO derived and every claim checked in code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/ghosts-and-hybrids/";
+          
+        },
+      },{id: "post-what-is-latent-space-everyone-talks-about-it-no-one-really-explains-it",
+        
+          title: "What is Latent Space? Everyone talks about it, no one really explains it...",
+        
+        description: "What a latent space actually is: a learned coordinate chart on the data manifold, worked through with intrinsic dimension, PCA, autoencoders and why a circle has to tear.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/what-is-latent-space/";
+          
+        },
+      },{id: "post-why-does-an-llm-take-so-long-to-say-the-first-word-then-answer-almost-instantly",
+        
+          title: "Why Does an LLM Take So Long to Say the First Word, Then...",
+        
+        description: "Why an LLM pauses before its first word and then streams the rest, worked through with FLOP counts, the roofline model and a 70B-on-H100 estimate.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/llm-first-word-latency/";
+          
+        },
+      },{id: "post-why-the-correct-setting-makes-worse-images-the-strange-math-of-classifier-free-guidance",
+        
+          title: "Why the “Correct” Setting Makes Worse Images: The Strange Math of Classifier-Free Guidance...",
+        
+        description: "Why the mathematically correct guidance setting often makes worse images, why classifier-free guidance misses the distribution it seems to target, and where exact toy models show it helping and hurting.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/strange-math-of-cfg/";
+          
+        },
+      },{id: "post-decoders-cost-more-than-encoders-so-why-is-almost-every-llm-a-decoder",
+        
+          title: "Decoders Cost More Than Encoders. So Why Is Almost Every LLM a Decoder?...",
+        
+        description: "Why a decoder pays far more per generated token than an encoder pays per input token, and why the industry builds decoder-only models anyway, through roofline math, KV-cache arithmetic and runnable code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/decoder-vs-encoder-cost/";
+          
+        },
+      },{id: "post-why-batch-norm-struggles-inside-transformers",
+        
+          title: "Why Batch Norm struggles inside transformers!",
+        
+        description: "Why CNNs normalize over the batch and transformers normalize each token, explained through geometry, the math of one shared formula, and runnable PyTorch code.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/batch-norm-transformers/";
+          
+        },
+      },{id: "post-if-weight-quantization-degrades-reasoning-why-is-it-the-industry-standard-for-llm-scaling",
+        
+          title: "If Weight Quantization Degrades Reasoning, Why Is It the Industry Standard for LLM...",
+        
+        description: "Why 4-bit weights hurt reasoning, why the industry quantizes anyway, and how PTQ, QAT and mixed-precision QAT fit together, with NumPy code you can run in Google Colab.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/neeleshgupta.github.io/blog/2026/weight-quantization-reasoning/";
+          
+        },
+      },{id: "news-our-paper-on-gnss-jamming-detection-with-deep-learning-was-presented-at-ieee-gcwcn-2025-https-ieeexplore-ieee-org-document-11448371",
+          title: 'Our paper on GNSS jamming detection with deep learning was presented at [IEEE...',
+          description: "",
+          section: "News",},{id: "news-graduated-with-a-b-tech-in-electrical-engineering-from-nit-kurukshetra-mortar-board",
+          title: 'Graduated with a B.Tech in Electrical Engineering from NIT Kurukshetra. <img class="emoji" title=":mortar_board:" alt=":mortar_board:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f393.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "news-joined-sapientpriors-as-a-machine-learning-researcher-working-on-continual-learning-agents",
+          title: 'Joined SapientPriors as a Machine Learning Researcher, working on continual learning agents.',
+          description: "",
+          section: "News",},{id: "news-topofuse-https-arxiv-org-abs-2609-29717-topology-aware-tri-planar-fusion-for-3d-cryo-et-segmentation-is-accepted-at-eccv-2026-tada",
+          title: '[TopoFuse](https://arxiv.org/abs/2609.29717), topology-aware tri-planar fusion for 3D cryo-ET segmentation, is accepted at **ECCV 2026**....',
+          description: "",
+          section: "News",},{id: "news-blog-if-weight-quantization-degrades-reasoning-why-is-it-the-industry-standard-for-llm-scaling-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-weight-quantization-reasoning",
+          title: 'BLOG: [If Weight Quantization Degrades Reasoning, Why Is It the Industry Standard for...',
+          description: "",
+          section: "News",},{id: "news-blog-why-batch-norm-struggles-inside-transformers-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-batch-norm-transformers",
+          title: 'BLOG: [Why Batch Norm struggles inside transformers!](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/batch-norm-transformers/)',
+          description: "",
+          section: "News",},{id: "news-blog-decoders-cost-more-than-encoders-so-why-is-almost-every-llm-a-decoder-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-decoder-vs-encoder-cost",
+          title: 'BLOG: [Decoders Cost More Than Encoders. So Why Is Almost Every LLM a...',
+          description: "",
+          section: "News",},{id: "news-blog-why-the-correct-setting-makes-worse-images-the-strange-math-of-classifier-free-guidance-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-strange-math-of-cfg",
+          title: 'BLOG: [Why the “Correct” Setting Makes Worse Images: The Strange Math of Classifier-Free...',
+          description: "",
+          section: "News",},{id: "news-blog-why-does-an-llm-take-so-long-to-say-the-first-word-then-answer-almost-instantly-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-llm-first-word-latency",
+          title: 'BLOG: [Why Does an LLM Take So Long to Say the First Word,...',
+          description: "",
+          section: "News",},{id: "news-blog-what-is-latent-space-everyone-talks-about-it-no-one-really-explains-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-what-is-latent-space",
+          title: 'BLOG: [What is Latent Space? Everyone talks about it, no one really explains...',
+          description: "",
+          section: "News",},{id: "news-blog-averaging-pixels-makes-a-ghost-averaging-latents-makes-a-hybrid-until-it-doesn-39-t-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-ghosts-and-hybrids",
+          title: 'BLOG: [Averaging pixels makes a ghost. Averaging latents makes a hybrid, until it...',
+          description: "",
+          section: "News",},{id: "news-blog-the-high-dimensional-soap-bubble-why-straight-lines-break-inside-latent-space-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-high-dimensional-soap-bubble",
+          title: 'BLOG: [The high-dimensional soap bubble: why straight lines break inside latent space](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/high-dimensional-soap-bubble/)',
+          description: "",
+          section: "News",},{id: "news-blog-straight-lines-are-a-choice-how-decoders-bend-latent-space-and-how-flow-matching-straightens-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-straight-lines-are-a-choice",
+          title: 'BLOG: [Straight lines are a choice: how decoders bend latent space, and how...',
+          description: "",
+          section: "News",},{id: "news-blog-why-adding-more-gpus-can-make-training-slower-the-communication-roofline-of-3d-parallelism-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-communication-roofline-3d-parallelism",
+          title: 'BLOG: [Why Adding More GPUs Can Make Training Slower: The Communication Roofline of...',
+          description: "",
+          section: "News",},{id: "news-blog-a-1m-token-context-window-isn-39-t-1m-tokens-of-memory-the-ln-n-tax-of-softmax-attention-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-softmax-attention-dilution",
+          title: 'BLOG: [A 1M-token context window isn&#39;t 1M tokens of memory: the ln N...',
+          description: "",
+          section: "News",},{id: "news-blog-why-forcing-an-llm-to-output-valid-json-can-secretly-make-it-dumber-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-strict-json-dumber",
+          title: 'BLOG: [Why Forcing an LLM to Output Valid JSON Can Secretly Make It...',
+          description: "",
+          section: "News",},{id: "news-blog-if-training-ai-on-ai-generated-data-causes-model-collapse-why-is-every-frontier-lab-doing-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-model-collapse-synthetic-data",
+          title: 'BLOG: [If Training AI on AI-Generated Data Causes Model Collapse, Why Is Every...',
+          description: "",
+          section: "News",},{id: "news-blog-when-thinking-longer-beats-training-bigger-the-economics-of-test-time-compute-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-test-time-compute-economics",
+          title: 'BLOG: [When Thinking Longer Beats Training Bigger: The Economics of Test-Time Compute](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/test-time-compute-economics/)',
+          description: "",
+          section: "News",},{id: "news-blog-when-gaussian-noise-breaks-rotations-spheres-and-molecules-diffusion-on-curved-spaces-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-diffusion-on-curved-spaces",
+          title: 'BLOG: [When Gaussian Noise Breaks Rotations, Spheres and Molecules: Diffusion on Curved Spaces](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/diffusion-on-curved-spaces/)...',
+          description: "",
+          section: "News",},{id: "news-blog-the-sensor-that-doesn-39-t-exist-how-a-digital-twin-estimates-wear-its-sensors-can-39-t-measure-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-digital-twin-wear-estimation",
+          title: 'BLOG: [The Sensor That Doesn&#39;t Exist: How a Digital Twin Estimates Wear Its...',
+          description: "",
+          section: "News",},{id: "news-blog-why-standard-mlps-blur-out-sharp-details-how-fourier-features-trade-blur-for-false-detail-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-mlps-blur-sharp-details",
+          title: 'BLOG: [Why Standard MLPs Blur Out Sharp Details: How Fourier Features Trade Blur...',
+          description: "",
+          section: "News",},{id: "news-blog-how-llms-pack-10-000-concepts-into-512-dimensions-the-geometry-of-superposition-and-sparse-autoencoders-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-superposition-sparse-autoencoders",
+          title: 'BLOG: [How LLMs Pack 10,000 Concepts Into 512 Dimensions: The Geometry of Superposition...',
+          description: "",
+          section: "News",},{id: "news-blog-why-neural-networks-break-conservation-of-energy-hamiltonian-networks-and-symplectic-integrators-build-it-in-twice-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-hamiltonian-networks-symplectic-integrators",
+          title: 'BLOG: [Why Neural Networks Break Conservation of Energy: Hamiltonian Networks and Symplectic Integrators...',
+          description: "",
+          section: "News",},{id: "news-blog-why-millions-of-fuzzy-ellipsoids-beat-neural-ray-marching-the-linear-algebra-and-gpu-systems-of-3d-gaussian-splatting-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-3d-gaussian-splatting-explained",
+          title: 'BLOG: [Why millions of fuzzy ellipsoids beat neural ray-marching: the linear algebra and...',
+          description: "",
+          section: "News",},{id: "news-blog-why-neural-networks-only-seem-to-snap-from-memorization-to-understanding-the-fourier-math-of-grokking-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-grokking-fourier-math",
+          title: 'BLOG: [Why Neural Networks Only Seem to Snap From Memorization to Understanding: The...',
+          description: "",
+          section: "News",},{id: "news-blog-zero-loss-zero-learning-how-jepa-world-models-collapse-and-how-geometry-prevents-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-jepa-representation-collapse",
+          title: 'BLOG: [Zero Loss, Zero Learning: How JEPA World Models Collapse, and How Geometry...',
+          description: "",
+          section: "News",},{id: "news-blog-why-averaging-two-neural-networks-fails-and-how-git-re-basin-and-repair-fix-it-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-model-merging-rebasin-repair",
+          title: 'BLOG: [Why Averaging Two Neural Networks Fails, and How Git Re-Basin and REPAIR...',
+          description: "",
+          section: "News",},{id: "news-blog-why-frontier-labs-deliberately-violate-chinchilla-the-lifecycle-economics-of-overtraining-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-chinchilla-overtraining-economics",
+          title: 'BLOG: [Why frontier labs deliberately violate Chinchilla: the lifecycle economics of overtraining](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/chinchilla-overtraining-economics/)',
+          description: "",
+          section: "News",},{id: "news-blog-forgetting-is-a-geometry-problem-fisher-information-null-spaces-and-the-price-of-remembering-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-fisher-geometry-forgetting",
+          title: 'BLOG: [Forgetting Is a Geometry Problem: Fisher Information, Null Spaces and the Price...',
+          description: "",
+          section: "News",},{id: "news-blog-why-deleting-duplicates-makes-llms-smarter-the-probability-math-of-minhash-lsh-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-minhash-lsh-deduplication",
+          title: 'BLOG: [Why Deleting Duplicates Makes LLMs Smarter: The Probability Math of MinHash LSH](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/minhash-lsh-deduplication/)...',
+          description: "",
+          section: "News",},{id: "news-blog-why-uniform-pixel-grids-don-39-t-scale-the-logic-behind-foveation-and-active-perception-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-foveation-active-perception",
+          title: 'BLOG: [Why uniform pixel grids don&#39;t scale: The logic behind Foveation and Active...',
+          description: "",
+          section: "News",},{id: "news-latest-blog-why-optimizing-a-99-accurate-reward-model-breaks-your-policy-the-geometry-and-scaling-math-of-reward-overoptimization-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-reward-model-overoptimization",
+          title: 'LATEST BLOG: [Why Optimizing a 99%-Accurate Reward Model Breaks Your Policy: The Geometry...',
+          description: "",
+          section: "News",},{id: "news-latest-blog-why-99-softmax-confidence-is-often-a-lie-conformal-prediction-39-s-guarantee-and-the-limits-of-its-guarantee-https-neelesh-gupta-github-io-neeleshgupta-github-io-blog-2026-conformal-prediction-coverage-guarantee",
+          title: 'LATEST BLOG: [Why 99% Softmax Confidence Is often a Lie: Conformal Prediction&#39;s Guarantee,...',
+          description: "",
+          section: "News",},{id: "projects-topofuse",
+          title: 'TopoFuse',
+          description: "Topology-aware tri-planar fusion for 3D cryo-electron tomography segmentation. ECCV 2026.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/1_topofuse/";
+            },},{id: "projects-feasibility-guaranteed-grid-learning",
+          title: 'Feasibility-Guaranteed Grid Learning',
+          description: "A hybrid neural architecture that enforces 100% feasibility of power-grid constraints.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/2_grid_feasibility/";
+            },},{id: "projects-spatio-temporal-gnn-for-solar-forecasting",
+          title: 'Spatio-Temporal GNN for Solar Forecasting',
+          description: "Graph neural networks with topological features for solar-irradiance forecasting and grid stability.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/3_solar_gnn/";
+            },},{id: "projects-gnss-jamming-detection",
+          title: 'GNSS Jamming Detection',
+          description: "Bi-LSTM models that detect and classify radio-frequency jamming in satellite navigation signals. IEEE GCWCN 2025.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/4_gnss_jamming/";
+            },},{id: "projects-low-latency-vlm-inference",
+          title: 'Low-Latency VLM Inference',
+          description: "A vLLM serving pipeline for a fine-tuned QwenVL model with 38 ms inference latency.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/5_vlm_inference/";
+            },},{id: "projects-generative-diffusion-model",
+          title: 'Generative Diffusion Model',
+          description: "A from-scratch Denoising Diffusion Probabilistic Model for image synthesis, FID 12.37.",
+          section: "Projects",handler: () => {
+              window.location.href = "/neeleshgupta.github.io/projects/6_ddpm/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6E%65%65%6C%65%73%68%67%75%70%74%61%33%39%39@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=JXLzjDsAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Neelesh-Gupta", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/neelesh-gupta-92b2bb2b5", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/neeleshgupta.github.io/assets/pdf/Neelesh_Gupta_CV.pdf", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/neeleshgupta.github.io/assets/al_search/js/shortcut-key.js"></script> </body> </html>

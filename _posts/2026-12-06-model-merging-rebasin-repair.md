@@ -563,7 +563,7 @@ The survey by [Yang et al. (2024)](https://arxiv.org/abs/2408.07666) maps the wi
 
 Two independently trained networks fail to average for two reasons: they order the same neurons differently, and averaging shrinks activations layer by layer. Matching the neurons and restoring the statistics essentially removes the barrier. Starting both networks from one checkpoint prevents it from appearing at all.
 
-Part 2 builds on that last result. If every fine-tune of a pretrained model shares the base model's basin, the difference $$\tau_i = \theta_i - \theta_0$$ is a direction within one valley, and such directions can be added, scaled and subtracted. Part 2 covers *task vectors*, *task negation*, and TIES-Merging and DARE for cases where several task vectors disagree, using one base MLP trained on MNIST and four fine-tunes on transformed digits, such as rotated, inverted, blurred and shifted ones.
+[Part 2](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/task-arithmetic-ties-dare/) builds on that last result. If every fine-tune of a pretrained model shares the base model's basin, the difference $$\tau_i = \theta_i - \theta_0$$ is a direction within one valley, and such directions can be added, scaled and subtracted. Part 2 covers *task vectors*, *task negation*, and TIES-Merging and DARE for cases where several task vectors disagree, using one base MLP trained mainly on plain MNIST and four fine-tunes on rotated, inverted, blurred and shifted digits.
 
 ## Further reading
 

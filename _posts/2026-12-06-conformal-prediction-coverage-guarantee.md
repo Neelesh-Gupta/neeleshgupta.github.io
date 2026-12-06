@@ -279,8 +279,8 @@ The proof writes that picture down. It assumes, for now, that there are no ties.
 1. Let $$R$$ be the rank of $$s_{n+1}$$ among all $$n + 1$$ scores. By exchangeability, $$R$$ is uniform on $$\{1, \dots, n+1\}$$.
 2. Let $$k = \lceil (n+1)(1-\alpha) \rceil$$, so $$\hat q = s_{(k)}$$, the $$k$$-th smallest calibration score.
 3. $$Y_{n+1} \in \mathcal{C}(X_{n+1})$$ exactly when $$s_{n+1} \le s_{(k)}$$, which happens exactly when fewer than $$k$$ calibration scores lie below $$s_{n+1}$$, that is, when $$R \le k$$.
-4. Therefore $$\mathbb{P}\big(Y_{n+1} \in \mathcal{C}(X_{n+1})\big) = \mathbb{P}(R \le k) = k/(n+1)$$.
-5. Since $$(n+1)(1-\alpha) \le k < (n+1)(1-\alpha) + 1$$,
+4. Therefore $$\mathbb{P}\big(Y_{n+1} \in \mathcal{C}(X_{n+1})\big) = \mathbb{P}(R \le k)$$, which equals $$k/(n+1)$$.
+5. Since $$k \ge (n+1)(1-\alpha)$$ and $$k < (n+1)(1-\alpha) + 1$$,
 
 $$1 - \alpha \;\le\; \mathbb{P}\big(Y_{n+1} \in \mathcal{C}(X_{n+1})\big) \;<\; 1 - \alpha + \frac{1}{n+1}.$$
 

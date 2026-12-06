@@ -203,7 +203,7 @@ The brain appears to use a closely related map. [Schwartz (1977)](https://doi.or
 
 $$w = \ln(z + a), \qquad a > 0,$$
 
-with a local magnification (the length of cortex per unit length of visual field) of $$|dw/dz| = 1/|z + a|$$. The constant $$a$$ plays the role of $$r_0$$: it removes the singularity at the centre of gaze and keeps the magnification finite there, while far from the centre the map behaves like $$\ln z = \ln r + i\theta$$, which is exactly $$(u, v)$$.
+with a local magnification (the length of cortex per unit length of visual field) of $$\lvert dw/dz \rvert = 1/\lvert z + a \rvert$$. The constant $$a$$ plays the role of $$r_0$$: it removes the singularity at the centre of gaze and keeps the magnification finite there, while far from the centre the map behaves like $$\ln z = \ln r + i\theta$$, which is exactly $$(u, v)$$.
 
 **The shift property.** Set $$r_0 = 0$$. Zooming the image by a factor $$c$$ about the fixation point moves a point at radius $$r$$ to $$cr$$, so its $$u$$ coordinate becomes $$\ln(cr) = \ln r + \ln c$$: a shift by $$\ln c$$, identical for every point. Rotating the image by $$\phi$$ about the fixation turns $$v = \theta$$ into $$\theta + \phi$$, a shift by $$\phi$$. In symbols,
 

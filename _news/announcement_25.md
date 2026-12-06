@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-LATEST BLOG: [Zero Loss, Zero Learning: How JEPA World Models Collapse, and How Geometry Prevents It](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/jepa-representation-collapse/)
+BLOG: [Zero Loss, Zero Learning: How JEPA World Models Collapse, and How Geometry Prevents It](https://neelesh-gupta.github.io/neeleshgupta.github.io/blog/2026/jepa-representation-collapse/)

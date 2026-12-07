@@ -2,7 +2,7 @@
 layout: page
 title: Experience
 permalink: /experience/
-description: research and industry roles, in chronological order.
+description: research and industry roles, most recent first.
 nav: true
 nav_order: 3
 ---
@@ -35,7 +35,19 @@ nav_order: 3
     <h3>{{ job.organization }}</h3>
     <div class="experience-meta">
       <strong>{{ job.role }}</strong>{% if job.unit %} · {{ job.unit }}{% endif %}<br>
-      {{ job.dates }} · {{ job.location }}{% if job.advisors %} · Advisor{% if job.advisors contains ',' %}s{% endif %}: {{ job.advisors }}{% endif %}
+      {{ job.dates }} · {{ job.location }}
+      {% if job.advisors %}
+        <br>
+        Advisor{% if job.advisors.size > 1 %}s{% endif %}:
+        {% for advisor in job.advisors %}
+          {% if advisor.url %}
+            <a href="{{ advisor.url }}" target="_blank" rel="noopener noreferrer">{{ advisor.name }}</a>
+          {%- else -%}
+            {{ advisor.name }}
+          {%- endif -%}
+          {%- unless forloop.last %}, {% endunless %}
+        {% endfor %}
+      {% endif %}
     </div>
     {% if job.project %}
       <div class="experience-project">{{ job.project }}</div>
@@ -48,7 +60,13 @@ nav_order: 3
     {% if job.links %}
       <div>
         {% for link in job.links %}
-          <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.name }}</a>{% unless forloop.last %} · {% endunless %}
+          {% assign first_char = link.url | slice: 0 %}
+          {% if first_char == '/' %}
+            {% assign link_href = link.url | relative_url %}
+          {% else %}
+            {% assign link_href = link.url %}
+          {% endif %}
+          <a href="{{ link_href }}" target="_blank" rel="noopener noreferrer">{{ link.name }}</a>{% unless forloop.last %} · {% endunless %}
         {% endfor %}
       </div>
     {% endif %}

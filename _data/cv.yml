@@ -46,55 +46,75 @@ cv:
         start_date: 2026-08
         end_date: 2026-11
         highlights:
-          - Conducted applied research on long-term memory for LLMs and shipped access-controlled agent sharing, reliability fixes and large-scale test modernization to production.
+          - Did applied research on long-term memory for Large Language Models and shipped access-controlled agent sharing, reliability fixes and large-scale test modernization to production.
 
       - company: Indian Institute of Technology Roorkee
-        position: Undergraduate Researcher
+        position: Research Intern, Department of Electrical Engineering
         location: Roorkee, India
         start_date: 2026-01
         end_date: 2026-06
         summary: "Advisor: Dr. Parikshit Pareek"
         highlights:
-          - Designed a hybrid neural architecture with differentiable power-balance and reserve-repair layers enforcing 100% feasibility of grid constraints; encoded spatial structure via Graph Laplacian eigenvectors and extracted Locational Marginal Prices through a KKT-based module.
+          - Built MAE2ELR, a Spatio-Temporal Masked Autoencoder with Graph Laplacian positional encodings plus differentiable power-balance and reserve-repair layers that guarantee 100% feasibility of grid constraints, and extracted Locational Marginal Prices through a Karush-Kuhn-Tucker-based module.
           - "[Certificate](https://drive.google.com/file/d/1PYZQS5F4XcyLRABduNDcewaJg1GgNBnB/view?usp=sharing)"
 
       - company: Carnegie Mellon University
-        position: Undergraduate Researcher
+        position: Research Intern
         location: Pittsburgh, USA
         start_date: 2025-05
         end_date: 2026-02
         summary: "Advisors: Dr. Min Xu, Dr. Xingjian Li"
         highlights:
-          - Designed TopoFuse, a 3D volumetric segmentation framework that maps 2D features from a fine-tuned SAM ViT-B encoder into a 3D grid via topology-conditioned Feature-wise Linear Modulation (FiLM) fusion to weigh orthogonal view reliability against missing-wedge artifacts.
-
-      - company: OpenNLP Labs
-        position: Machine Learning Intern
-        location: California, USA
-        start_date: 2025-04
-        end_date: 2025-07
-        highlights:
-          - Architected an inference pipeline for a fine-tuned QwenVL model utilizing vLLM, continuous batching, and PagedAttention. Implemented weight quantization to minimize memory overhead, achieving a 38ms inference latency and outperforming RetinaNet object detection baselines.
-          - "[Certificate](https://drive.google.com/file/d/18OfpNFpqd8x2O4nxP_9nOkMc2GFHsF3I/view?usp=sharing)"
+          - Designed TopoFuse, which maps 2D features from a fine-tuned Segment Anything Model (ViT-B) encoder into a 3D grid through topology-conditioned Feature-wise Linear Modulation fusion, cutting Betti number error by 54% on cryo-electron tomography benchmarks (ECCV 2026).
 
       - company: Woosong University
-        position: Undergraduate Researcher (Two stints, May - July 2024 and May - July 2025)
+        position: Research Intern, Department of Railroad and Electrical Engineering
         location: Daejeon, South Korea
-        start_date: 2024-05
+        start_date: 2025-05
         end_date: 2025-07
         summary: "Advisor: Dr. Surender Reddy Salkuti"
         highlights:
-          - Built a spatio-temporal GNN with Topological Data Analysis features for solar-irradiance forecasting, achieving a 72.8% reduction in voltage violations in PV systems; fused graph convolutions with an ARIMA-based temporal model for predictive grid-stability control.
+          - Trained a Diffusion Convolutional Recurrent Neural Network on the IEEE 123-node feeder to forecast voltages and dispatch reactive power from photovoltaic inverters ahead of violations, cutting the voltage violation score by 72.8%.
           - "[Certificate](https://drive.google.com/file/d/1qtGpnf0YC0_37KQ6pa3ZJ6ZPaOI-Og3G/view?usp=sharing)"
 
+      - company: OpenNLP Labs
+        position: Machine Learning Engineer (Intern)
+        location: Palo Alto, California, USA
+        start_date: 2025-04
+        end_date: 2025-07
+        highlights:
+          - Fine-tuned QwenVL for Braille character recognition and served it with vLLM, continuous batching, PagedAttention and weight quantization, reaching 38 ms inference latency and outperforming a RetinaNet baseline.
+          - "[Certificate](https://drive.google.com/file/d/18OfpNFpqd8x2O4nxP_9nOkMc2GFHsF3I/view?usp=sharing)"
+
       - company: Indian Space Research Organisation (ISRO)
-        position: Undergraduate Researcher
-        location: India
+        position: Undergraduate Researcher, Regional Academic Centre for Space
+        location: Kurukshetra, India
         start_date: 2024-06
         end_date: 2025-05
         summary: "Advisor: Dr. Brahmjit Singh"
         highlights:
-          - Simulated a 10,000-sample GNSS dataset to systematically validate Bi-LSTM architectures for identifying and classifying radio frequency jamming. Processed time-series data utilizing overlapping sliding windows for feature extraction, achieving >99% classification accuracy across dynamic 2dB to 20dB SNR environments.
+          - Built a Bidirectional Long Short-Term Memory network on a simulated 10,000-sample Global Navigation Satellite System dataset that detects radio-frequency jamming with over 99% accuracy from 2 dB to 20 dB Signal-to-Noise Ratio.
           - "[Certificate](https://drive.google.com/file/d/1vSQktF2ZaqzXKW5EIGT0dcF83roMb_UG/view?usp=sharing)"
+
+      - company: Woosong University
+        position: Research Intern, Department of Railroad and Electrical Engineering
+        location: Daejeon, South Korea
+        start_date: 2024-05
+        end_date: 2024-07
+        summary: "Advisor: Dr. Surender Reddy Salkuti"
+        highlights:
+          - Wrote a survey of machine learning methods for short-term solar irradiance forecasting, covering data sources, regression, time-series and ensemble models, and evaluation practice.
+          - "[Certificate](https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/pdf/certificates/woosong-university-2024.pdf)"
+
+      - company: National Institute of Technology Kurukshetra
+        position: Student Researcher, Department of Electrical Engineering
+        location: Kurukshetra, India
+        start_date: 2024-01
+        end_date: 2024-05
+        summary: "Advisor: Dr. Rajesh Kumar"
+        highlights:
+          - Reviewed machine learning for nonlinear control systems, covering Lyapunov-stable learning rules, Elman Recurrent Neural Networks and constructive network-growth algorithms.
+          - "[Certificate](https://neelesh-gupta.github.io/neeleshgupta.github.io/assets/pdf/certificates/nit-kurukshetra-2024.pdf)"
 
     Publications:
       - title: "TopoFuse: Topology-Aware Tri-Planar Fusion for 3D Cryo-Electron Tomography Segmentation"

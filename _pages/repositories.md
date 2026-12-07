@@ -2,7 +2,7 @@
 layout: page
 permalink: /repositories/
 title: Repositories
-description: selected code from my GitHub.
+description: all my public code on GitHub, with a one-line summary of each.
 nav: true
 nav_order: 4
 ---
@@ -35,13 +35,37 @@ nav_order: 4
 {% endif %}
 {% endif %}
 
-{% if site.data.repositories.github_repos %}
+{% if site.data.repositories.repo_groups %}
+{% assign owner = site.data.repositories.github_users | first %}
 
-## GitHub Repositories
+<style>
+  .repo-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .repo-list li {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+  .repo-list li:last-child {
+    border-bottom: none;
+  }
+  .repo-list .repo-name {
+    font-weight: 600;
+  }
+</style>
 
-<div class="repositories d-flex flex-wrap flex-md-row flex-column justify-content-between align-items-center">
-  {% for repo in site.data.repositories.github_repos %}
-    {% include repository/repo.liquid repository=repo %}
-  {% endfor %}
+<div class="repo-groups">
+{% for group in site.data.repositories.repo_groups %}
+  <h2>{{ group.title }} <small class="text-muted">({{ group.repos.size }})</small></h2>
+  <ul class="repo-list">
+    {% for repo in group.repos %}
+      <li>
+        <a class="repo-name" href="https://github.com/{{ owner }}/{{ repo.name }}" target="_blank" rel="noopener noreferrer">{{ repo.name }}</a>
+        — {{ repo.description }}
+      </li>
+    {% endfor %}
+  </ul>
+{% endfor %}
 </div>
 {% endif %}

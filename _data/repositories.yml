@@ -3,10 +3,102 @@ github_users:
 
 repo_description_lines_max: 2
 
-github_repos:
-  - Neelesh-Gupta/DDPM-Flowers
-  - Neelesh-Gupta/Vision-Transformer-ViT-for-Autonomous-UAV-Perception
-  - Neelesh-Gupta/Motion-Compensated-Tracking-Pipeline
-  - Neelesh-Gupta/DCOPF-Problem
-  - Neelesh-Gupta/YOLO-Object-Detection
-  - Neelesh-Gupta/Information-Retrieval-using-LLM
+# Every public repository on github.com/Neelesh-Gupta, grouped for /repositories/.
+# Add new public repos here with a one-line description.
+repo_groups:
+  - title: Research and projects
+    repos:
+      - name: DCOPF-Problem
+        description: Masked-autoencoder pre-training and end-to-end learning with repair layers for feasible DC optimal power flow and locational marginal prices.
+      - name: Vision-Transformer-ViT-for-Autonomous-UAV-Perception
+        description: A custom Vision Transformer for drone perception with self-supervised pre-training, strong regularisation and uncertainty estimates.
+      - name: Motion-Compensated-Tracking-for-Drone
+        description: Multi-object tracking on the VisDrone dataset that compensates for camera motion, evaluated with TrackEval metrics.
+      - name: Motion-Compensated-Tracking-Pipeline
+        description: An RF-DETR detection and tracking pipeline that stabilises camera motion and follows people, cars and birds across frames.
+      - name: YOLO-Object-Detection
+        description: Placeholder repository for YOLO object-detection experiments (no code yet).
+      - name: DDPM-Flowers
+        description: A from-scratch Denoising Diffusion Probabilistic Model in PyTorch that generates flower images from the Kaggle Flowers dataset.
+      - name: Information-Retrieval-using-LLM
+        description: A retrieval-augmented generation pipeline that answers questions from Wikipedia using sentence embeddings, FAISS search and a question-answering model.
+      - name: Face-Liveness-Detection-SIH-
+        description: A Flask app that tells real faces from spoofs in a live webcam feed, built for the Smart India Hackathon.
+      - name: Fashion-Recommendation-System
+        description: Recommends visually similar fashion items by comparing VGG16 image features with cosine similarity.
+      - name: Text-Summarisation
+        description: An LSTM encoder-decoder with attention that writes short summaries of news articles.
+      - name: Dogs-vs-Cats-Prediction-Model
+        description: A dog-versus-cat image classifier built on a frozen VGG16 backbone with Keras.
+      - name: Heart-Disease-Prediction
+        description: Compares k-nearest neighbours, support vector, decision tree and random forest classifiers on the UCI heart-disease dataset.
+      - name: Titanic
+        description: Predicts Titanic passenger survival from the Kaggle competition data.
+
+  - title: Code for blog posts
+    repos:
+      - name: model-merging
+        description: Two-part series on merging networks trained on MNIST, from Git Re-Basin and REPAIR to task vectors, TIES and DARE.
+      - name: conformal-prediction-coverage-guarantee
+        description: Split conformal prediction from scratch, with coverage checks, LAC vs APS, conformalized quantile regression and adaptive conformal inference under drift.
+      - name: reward-model-overoptimization
+        description: Measures how true reward rises and then falls as best-of-n and REINFORCE over-optimise small learned reward models.
+      - name: foveation-active-perception
+        description: A two-glance foveated classifier and active-perception search for a small target on a large canvas.
+      - name: minhash-lsh-deduplication
+        description: MinHash and locality-sensitive hashing for near-duplicate removal, and how deduplication reduces memorisation in a small language model.
+      - name: fisher-geometry-forgetting
+        description: Catastrophic forgetting on MNIST and how Fisher information, EWC, null-space projection and replay prevent it.
+      - name: chinchilla-overtraining-economics
+        description: Shows how lifetime serving cost pushes the optimal language model smaller and far past 20 training tokens per parameter.
+      - name: jepa-representation-collapse
+        description: A toy world where pixel models blur, JEPA embeddings collapse and VICReg prevents the collapse.
+      - name: 3d-gaussian-splatting-explained
+        description: CPU experiments behind 3D Gaussian Splatting, from valid covariances and projection to a differentiable renderer and tile rasteriser.
+      - name: hamiltonian-networks-symplectic-integrators
+        description: MLP, Hamiltonian and port-Hamiltonian networks on a pendulum, showing energy stays bounded only with a structure-preserving model and integrator.
+      - name: superposition-sparse-autoencoders
+        description: A toy model of superposition and a comparison of L1 and TopK sparse autoencoders on features with known ground truth.
+      - name: mlps-blur-sharp-details
+        description: Why coordinate MLPs learn smooth shapes before sharp edges, via the neural tangent kernel, Fourier features and multi-scale PINNs.
+      - name: latent-space-geometry
+        description: Code for a four-part series on latent space, its holes, why straight lines fail and how to measure a path through it.
+      - name: llm-first-word-latency
+        description: A calculator for how long a language model takes to read a prompt and write each token, with a roofline chart.
+      - name: strict-json-dumber
+        description: Tests whether forcing a small model to answer in strict JSON hurts its accuracy on word problems.
+      - name: strange-math-of-cfg
+        description: Exact 2D experiments showing what classifier-free guidance really samples and how samplers differ.
+      - name: communication-roofline-3d-parallelism
+        description: Formulas and simulations that predict training speed-up from 8 to 16 GPUs under different parallelism strategies.
+      - name: test-time-compute-economics
+        description: A simulation of when a small model with many attempts beats a larger model with one.
+      - name: softmax-attention-dilution
+        description: How softmax attention spreads thin as context grows, and when log-N scaling helps.
+      - name: model-collapse-synthetic-data
+        description: Shows model collapse from training on self-generated samples, and whether a verifier or old data stops it.
+      - name: decoder-vs-encoder-cost
+        description: Why decoders cost more to serve than encoders, how the KV cache limits users, and what each common fix changes.
+      - name: weight-quantization-reasoning
+        description: How 8- and 4-bit weight rounding errors build up over layers and reasoning steps, and how to reduce them.
+      - name: diffusion-on-curved-spaces
+        description: Diffusion that adds and removes noise while staying on spheres and 3D rotations.
+      - name: digital-twin-wear-estimation
+        description: A digital twin of a heated metal rod that estimates hidden wear from temperature sensors and controls the heater.
+
+  - title: Web and other
+    repos:
+      - name: neeleshgupta.github.io
+        description: Source of this website, built with Jekyll and the al-folio theme.
+      - name: Portfolio
+        description: A personal portfolio site built with React, Vite and Tailwind CSS.
+      - name: Farmtrade
+        description: A static website for a marketplace connecting farmers with buyers.
+      - name: Pong-Game
+        description: An interactive ping-pong game built with OpenCV.
+      - name: forage-jpmc-swe-task-1
+        description: Fork of the starter repository for task 1 of the JPMorgan Chase software engineering virtual experience.
+      - name: demo-repo
+        description: A practice repository for learning Git and GitHub.
+      - name: demo-repo2
+        description: A second practice repository for learning Git and GitHub.

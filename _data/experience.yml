@@ -1,0 +1,110 @@
+# Experience entries shown on /experience/, oldest first.
+# Dates follow the completion certificates where one exists.
+
+- organization: National Institute of Technology Kurukshetra
+  unit: Department of Electrical Engineering
+  location: Kurukshetra, India
+  role: Undergraduate Researcher
+  dates: January 2024 – May 2024
+  project: Machine Learning Applications in Control Systems
+  highlights:
+    - Reviewed nine studies on machine learning for nonlinear control systems, covering learning rules with **Lyapunov stability** guarantees, **Elman Recurrent Neural Networks** for state estimation, and constructive algorithms that grow a network to match the plant's complexity.
+    - Traced how a Lyapunov function on the identification error yields a self-adjusting learning rate that guarantees convergence in the Context-Layered Recurrent Pi-Sigma Neural Network.
+    - Compiled benchmark results for seven recurrent and feedforward models on nonlinear system identification, where the Context-Layered Recurrent Pi-Sigma Neural Network had the lowest Mean Squared Error (0.00028) and trained about **7 to 9 times faster** than Elman and Jordan networks on three of four examples.
+
+- organization: Woosong University
+  unit: Department of Railroad and Electrical Engineering, Research Internship Program 2024
+  location: Daejeon, South Korea (online)
+  role: Research Intern
+  dates: May 2024 – July 2024
+  advisors: Dr. Surender Reddy Salkuti
+  project: A Comprehensive Survey on Short-Term Solar Irradiance Forecasting Using Machine Learning Algorithms
+  highlights:
+    - Surveyed machine learning methods for short-term solar irradiance forecasting, from data sources (ground sensors, satellite data and **Numerical Weather Prediction** models) to preprocessing, imputation and feature engineering.
+    - Compared regression models (Support Vector Regression), time-series models (**Autoregressive Integrated Moving Average** and **Long Short-Term Memory** networks), ensembles (random forests, gradient boosting) and Convolutional Neural Networks.
+    - Summarised evaluation practice (cross-validation, Root Mean Square Error, Mean Absolute Error) and how accurate forecasts support grid integration and stability.
+
+- organization: Indian Space Research Organisation
+  unit: Regional Academic Centre for Space, National Institute of Technology Kurukshetra
+  location: Kurukshetra, India
+  role: Undergraduate Researcher
+  dates: June 2024 – May 2025
+  advisors: Dr. Brahmjit Singh
+  project: Security Enhancement in Non-Terrestrial Networks Using Machine Learning
+  highlights:
+    - Built a **Bidirectional Long Short-Term Memory** network that detects radio-frequency jamming of Navigation with Indian Constellation (NavIC) satellite signals.
+    - Simulated a **10,000-sample** Global Navigation Satellite System dataset of NavIC L5 and S-band signals mixed with jamming waveforms and noise, and segmented it with overlapping 300-step sliding windows.
+    - Reached **over 99% accuracy** at a Signal-to-Noise Ratio of 2 dB (F1 score 0.996) and stayed above 98.5% from 2 dB to 20 dB. Published at the IEEE Global Conference on Wireless Computing and Networking 2025. The project was sponsored by ISRO under the Regional Academic Centre for Space scheme.
+  links:
+    - name: Paper (IEEE Xplore)
+      url: https://ieeexplore.ieee.org/document/11448371
+    - name: Certificate
+      url: https://drive.google.com/file/d/1vSQktF2ZaqzXKW5EIGT0dcF83roMb_UG/view?usp=sharing
+
+- organization: OpenNLP Labs
+  location: Palo Alto, California, USA (remote)
+  role: Machine Learning Intern
+  dates: April 2025 – July 2025
+  project: Braille Character Recognition with Vision-Language Models
+  highlights:
+    - Fine-tuned the **QwenVL** vision-language model for Braille character classification from images of embossed Braille.
+    - Built an automated pipeline to ingest, preprocess and augment embossed Braille images so the model holds up under real-world visual variation.
+    - Served the model with **vLLM**, continuous batching, PagedAttention and weight quantization, reaching **38 ms** inference latency and outperforming a RetinaNet object-detection baseline, with experiment tracking, data versioning and Continuous Integration/Continuous Deployment checks.
+  links:
+    - name: Certificate
+      url: https://drive.google.com/file/d/18OfpNFpqd8x2O4nxP_9nOkMc2GFHsF3I/view?usp=sharing
+
+- organization: Carnegie Mellon University
+  location: Pittsburgh, USA
+  role: Undergraduate Researcher
+  dates: May 2025 – February 2026
+  advisors: Dr. Min Xu, Dr. Xingjian Li
+  project: "TopoFuse: Topology-Aware Tri-Planar Fusion for 3D Cryo-Electron Tomography Segmentation"
+  highlights:
+    - Found that segmentations from CryoSAM, a Segment Anything Model pipeline for cryo-electron tomography, break apart along the missing-wedge (z) axis, fragmenting membranes and merging organelles.
+    - Designed **TopoFuse**, which maps 2D features from a fine-tuned Segment Anything Model (ViT-B) encoder into a 3D grid through topology-conditioned **Feature-wise Linear Modulation** fusion, and enforces topology with a differentiable, **persistent-homology**-guided projection.
+    - Across three cryo-electron tomography benchmarks, cut Betti number error by **54%** and raised Dice by **4.6 points** while editing only 3.1% of voxels. Accepted at the European Conference on Computer Vision (ECCV) 2026.
+  links:
+    - name: Paper (arXiv)
+      url: https://arxiv.org/abs/2609.29717
+
+- organization: Woosong University
+  unit: Department of Railroad and Electrical Engineering, Research Internship Program 2025
+  location: Daejeon, South Korea
+  role: Research Intern
+  dates: May 2025 – July 2025
+  advisors: Dr. Surender Reddy Salkuti
+  project: Wide-Area Voltage Control in High-Penetration Photovoltaic Grids via Spatio-Temporal Graph Neural Networks
+  highlights:
+    - Turned the IEEE 123-node distribution feeder into a graph and trained a **Diffusion Convolutional Recurrent Neural Network** on grid-wide measurements (simulated with pandapower) to forecast voltages at every node several steps ahead.
+    - Used the forecasts to dispatch reactive power from photovoltaic inverters before voltages leave their limits, instead of reacting after a violation.
+    - Cut the voltage violation score by **72.8%** against no control, ahead of local Proportional-Integral-Derivative control (35.4%) and a Static VAR Compensator (44.9%), with a response time under 20 ms.
+  links:
+    - name: Certificate
+      url: https://drive.google.com/file/d/1qtGpnf0YC0_37KQ6pa3ZJ6ZPaOI-Og3G/view?usp=sharing
+
+- organization: Indian Institute of Technology Roorkee
+  unit: P2-Lab, Department of Electrical Engineering
+  location: Roorkee, India
+  role: Semester Research Intern
+  dates: January 2026 – June 2026
+  advisors: Dr. Parikshit Pareek
+  project: Locational Marginal Price Prediction and Real-Time Security-Constrained Optimal Power Flow
+  highlights:
+    - Built **MAE2ELR**, a hybrid model that pre-trains a **Spatio-Temporal Masked Autoencoder** with Graph Laplacian positional encodings on unlabeled grid data, then fine-tunes it end to end.
+    - Added differentiable power-balance and reserve-repair layers that project every dispatch onto the feasible region, guaranteeing **100% feasibility** of power balance and generator limits on standard IEEE test cases.
+    - Extracted **Locational Marginal Prices** directly from the predicted dispatch with a module based on the Karush-Kuhn-Tucker conditions, with no call to a numerical solver.
+  links:
+    - name: Code
+      url: https://github.com/Neelesh-Gupta/DCOPF-Problem
+    - name: Certificate
+      url: https://drive.google.com/file/d/1PYZQS5F4XcyLRABduNDcewaJg1GgNBnB/view?usp=sharing
+
+- organization: SapientPriors
+  location: Bangalore, India
+  role: Machine Learning Researcher
+  dates: August 2026 – November 2026
+  project: Long-Term Memory for Large Language Model Agents
+  highlights:
+    - Did applied research on long-term memory for **Large Language Models** and continual-learning agents.
+    - Shipped access-controlled agent sharing, reliability fixes and large-scale test modernization to production.
